@@ -409,7 +409,7 @@ jobs:
       - name: Deploy frontend to S3
         if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          aws s3 sync frontend/src/build/web "s3://${{ steps.cf-ids.outputs.frontend_bucket }}" --delete
+          aws s3 sync frontend/src/build/web "s3://${{ steps.cf-ids.outputs.frontend_bucket }}" --delete --exclude "*.map"
 
       - name: Deploy join page to S3
         if: needs.changes.outputs.join_page == 'true' || github.event_name == 'workflow_dispatch'

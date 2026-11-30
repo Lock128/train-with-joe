@@ -149,8 +149,10 @@ class Dash0AmplifyHttpClient extends AWSCustomHttpClient {
           } catch (_) {
             // Telemetry must never affect the request.
           }
-          // 4xx and 5xx responses carry the status and the request target
-          // (for example Cognito `GetId`) as the error.
+          // The SDK already marks 4xx and 5xx client spans as errors when the
+          // response is recorded (OpenTelemetry HTTP semantic conventions).
+          // This only adds the status and the request target (for example
+          // Cognito `GetId`) as the error so the call is identifiable.
           if (response.statusCode >= 400) {
             span.finish(
               error: describeHttpFailure(

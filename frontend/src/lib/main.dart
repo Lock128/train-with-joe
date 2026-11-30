@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:dash0_flutter_sdk/dash0_flutter_sdk.dart';
 
 import 'models/app_version.dart';
+import 'utils/automated_browser.dart';
 import 'utils/dash0_amplify_http_client.dart';
 import 'utils/dash0_config.dart';
 import 'utils/dash0_device.dart';
@@ -112,6 +113,15 @@ Future<void> _initializeOpenTelemetry() async {
     if (otlpEndpoint.isEmpty || authToken == null) {
       diagnostics.recordNotConfigured();
       debugPrint('Dash0: no OTLP endpoint or auth token, telemetry disabled');
+      return;
+    }
+
+    // Headless browsers (Dash0 synthetic checks, Playwright) would create a
+    // new RUM session per run, so they are skipped unless opted in.
+    const recordAutomatedFlag = String.fromEnvironment('DASH0_RECORD_AUTOMATED_BROWSERS', defaultValue: '');
+    if (!shouldRecordDash0Telemetry(automatedBrowser: isAutomatedBrowser(), recordAutomatedFlag: recordAutomatedFlag)) {
+      diagnostics.recordAutomatedBrowser();
+      debugPrint('Dash0: automated browser detected, telemetry skipped');
       return;
     }
 
