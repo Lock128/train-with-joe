@@ -178,4 +178,53 @@ void main() {
       expect(resolveDash0ServiceVersion(null, null), isNull);
     });
   });
+
+  group('automated browsers', () {
+    test('isAutomatedUserAgent matches headless and automation agents', () {
+      expect(
+        isAutomatedUserAgent(
+          'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
+          '(KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36',
+        ),
+        isTrue,
+      );
+      expect(isAutomatedUserAgent('Mozilla/5.0 PhantomJS/2.1.1'), isTrue);
+    });
+
+    test('isAutomatedUserAgent ignores normal browsers and empty values', () {
+      expect(
+        isAutomatedUserAgent(
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+          '(KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36',
+        ),
+        isFalse,
+      );
+      expect(isAutomatedUserAgent(''), isFalse);
+      expect(isAutomatedUserAgent(null), isFalse);
+    });
+
+    test('shouldRecordDash0Telemetry skips automated browsers by default', () {
+      expect(
+        shouldRecordDash0Telemetry(
+          automatedBrowser: false,
+          recordAutomatedFlag: '',
+        ),
+        isTrue,
+      );
+      expect(
+        shouldRecordDash0Telemetry(
+          automatedBrowser: true,
+          recordAutomatedFlag: '',
+        ),
+        isFalse,
+      );
+      expect(
+        shouldRecordDash0Telemetry(
+          automatedBrowser: true,
+          recordAutomatedFlag: 'true',
+        ),
+        isTrue,
+      );
+    });
+  });
 }

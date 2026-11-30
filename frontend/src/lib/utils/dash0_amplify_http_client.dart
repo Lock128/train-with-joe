@@ -19,6 +19,60 @@ import 'package:flutter/foundation.dart';
 APIPluginOptions dash0AmplifyApiOptions() =>
     APIPluginOptions(baseHttpClient: Dash0AmplifyHttpClient());
 
+/// Failure of an HTTP request, used as the error of a Dash0 span so the
+/// exception type and message say which call failed. Without it, a Cognito
+/// Identity `POST /` and an AppSync `POST /graphql` look alike.
+class Dash0HttpFailure implements Exception {
+  Dash0HttpFailure({
+    required this.method,
+    required this.path,
+    this.target,
+    this.statusCode,
+    this.cause,
+  });
+
+  final String method;
+  final String path;
+
+  /// Value of the `X-Amz-Target` header, for example
+  /// `AWSCognitoIdentityService.GetId`. Null for plain REST and GraphQL calls.
+  final String? target;
+  final int? statusCode;
+
+  /// Original error or the AWS error type from the response body.
+  final Object? cause;
+
+  @override
+  String toString() {
+    final buffer = StringBuffer('HTTP request failed: $method $path');
+    if (target != null) buffer.write(' ($target)');
+    if (statusCode != null) buffer.write(' status=$statusCode');
+    if (cause != null) buffer.write(' cause=$cause');
+    return buffer.toString();
+  }
+}
+
+/// Builds a [Dash0HttpFailure] for [request]. Never includes the query string.
+Dash0HttpFailure describeHttpFailure(
+  AWSBaseHttpRequest request, {
+  int? statusCode,
+  Object? cause,
+}) {
+  String? target;
+  for (final e in request.headers.entries) {
+    if (e.key.toLowerCase() == 'x-amz-target' && e.value.trim().isNotEmpty) {
+      target = e.value.trim();
+    }
+  }
+  return Dash0HttpFailure(
+    method: request.method.value,
+    path: request.uri.path.isEmpty ? '/' : request.uri.path,
+    target: target,
+    statusCode: statusCode,
+    cause: cause,
+  );
+}
+
 /// Starts a Dash0 client span, see [Dash0.startHttpRequest].
 typedef Dash0HttpSpanStarter =
     Dash0HttpSpan? Function(String method, String url);
@@ -70,7 +124,10 @@ class Dash0AmplifyHttpClient extends AWSCustomHttpClient {
     try {
       operation = _inner.send(request, onCancel: onCancel);
     } catch (e, st) {
-      span?.finish(error: e, stackTrace: st);
+      span?.finish(
+        error: describeHttpFailure(request, cause: e),
+        stackTrace: st,
+      );
       rethrow;
     }
     if (span == null) return operation;
@@ -92,14 +149,29 @@ class Dash0AmplifyHttpClient extends AWSCustomHttpClient {
           } catch (_) {
             // Telemetry must never affect the request.
           }
-          span.finish();
+          // 4xx and 5xx responses carry the status and the request target
+          // (for example Cognito `GetId`) as the error.
+          if (response.statusCode >= 400) {
+            span.finish(
+              error: describeHttpFailure(
+                request,
+                statusCode: response.statusCode,
+              ),
+            );
+          } else {
+            span.finish();
+          }
         },
-        onError: (Object e, StackTrace st) =>
-            span.finish(error: e, stackTrace: st),
-        onCancel: () => span.finish(error: 'Request cancelled'),
+        onError: (Object e, StackTrace st) => span.finish(
+          error: describeHttpFailure(request, cause: e),
+          stackTrace: st,
+        ),
+        onCancel: () => span.finish(
+          error: describeHttpFailure(request, cause: 'Request cancelled'),
+        ),
       );
     } catch (e, st) {
-      span.finish(error: e, stackTrace: st);
+      span.finish(error: describeHttpFailure(request, cause: e), stackTrace: st);
     }
     return operation;
   }

@@ -1,4 +1,5 @@
 import { init } from '@dash0/sdk-web';
+import { isAutomatedTraffic } from './automated-traffic';
 import { dash0BuildConfig } from './dash0-config.generated';
 
 /** Build-time Dash0 settings written by scripts/generate-dash0-config.mjs. */
@@ -22,6 +23,9 @@ let initialized = false;
  */
 export function initDash0(config: Dash0BuildConfig | null = dash0BuildConfig): void {
   if (initialized || !config || typeof window === 'undefined') return;
+  // Synthetic checks, headless browsers and crawlers would dominate sessions
+  // and skew web vitals, so they are not recorded.
+  if (isAutomatedTraffic(navigator.userAgent, navigator.webdriver)) return;
   try {
     init({
       serviceName: 'train-with-joe-join-page',
