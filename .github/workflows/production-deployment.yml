@@ -397,7 +397,41 @@ jobs:
 
       - name: Build Flutter web app
         working-directory: frontend/src
-        run: flutter build web --release --dart-define=COMMIT_ID=${{ steps.commit-info.outputs.commit_full }} --dart-define=GITHUB_RUN_NUMBER=${{ github.run_number }} --dart-define-from-file=otlp_config.json
+        run: flutter build web --release --source-maps --dart-define=COMMIT_ID=${{ steps.commit-info.outputs.commit_full }} --dart-define=GITHUB_RUN_NUMBER=${{ github.run_number }} --dart-define-from-file=otlp_config.json
+
+      - name: Check Dash0 source map upload secrets
+        id: dash0-sourcemaps
+        env:
+          DASH0_DEBUGINFO_AUTH_TOKEN: ${{ secrets.DASH0_DEBUGINFO_AUTH_TOKEN }}
+          DASH0_DEBUGINFO_OTLP_URL: ${{ secrets.DASH0_DEBUGINFO_OTLP_URL }}
+        run: |
+          if [ -n "$DASH0_DEBUGINFO_AUTH_TOKEN" ] && [ -n "$DASH0_DEBUGINFO_OTLP_URL" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "DASH0_DEBUGINFO_AUTH_TOKEN or DASH0_DEBUGINFO_OTLP_URL is not set, skipping source map upload."
+          fi
+
+      - name: Set up Dash0 CLI
+        if: steps.dash0-sourcemaps.outputs.enabled == 'true'
+        uses: dash0hq/dash0-cli/.github/actions/setup@v1.25.0
+        with:
+          version: '1.25.0'
+
+      - name: Upload Dash0 source maps
+        if: steps.dash0-sourcemaps.outputs.enabled == 'true'
+        working-directory: frontend/src
+        env:
+          DASH0_AUTH_TOKEN: ${{ secrets.DASH0_DEBUGINFO_AUTH_TOKEN }}
+          DASH0_OTLP_URL: ${{ secrets.DASH0_DEBUGINFO_OTLP_URL }}
+          # Optional repository variable: public URL the web build is served from (for example https://app.example.com/app/)
+          SOURCEMAP_BASE_URL: ${{ vars.DASH0_SOURCEMAP_BASE_URL }}
+        run: |
+          if [ -n "$SOURCEMAP_BASE_URL" ]; then
+            dash0 -X debuginfo upload --type source-map build/web --otlp-url "$DASH0_OTLP_URL" --base-url "$SOURCEMAP_BASE_URL"
+          else
+            dash0 -X debuginfo upload --type source-map build/web --otlp-url "$DASH0_OTLP_URL"
+          fi
 
       - name: Inject join page config
         run: bash scripts/inject-join-page-config.sh production ${{ env.AWS_REGION }}
