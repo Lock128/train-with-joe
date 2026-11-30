@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:dash0_flutter_sdk/dash0_flutter_sdk.dart';
 
 import 'models/app_version.dart';
-import 'utils/automated_browser.dart';
 import 'utils/dash0_amplify_http_client.dart';
 import 'utils/dash0_config.dart';
 import 'utils/dash0_device.dart';
