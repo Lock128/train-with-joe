@@ -129,6 +129,33 @@ void main() {
     expect(inner.last, isNotNull);
   });
 
+  group('describeHttpFailure', () {
+    test('names the Cognito target for POST /', () {
+      final request = AWSHttpRequest(
+        method: AWSHttpMethod.post,
+        uri: Uri.parse('https://cognito-identity.eu-west-1.amazonaws.com/?a=b'),
+        headers: {'X-Amz-Target': 'AWSCognitoIdentityService.GetId'},
+        body: [1],
+      );
+      final failure = describeHttpFailure(request, statusCode: 400);
+      expect(failure.target, 'AWSCognitoIdentityService.GetId');
+      expect(
+        failure.toString(),
+        'HTTP request failed: POST / (AWSCognitoIdentityService.GetId) '
+        'status=400',
+      );
+    });
+
+    test('keeps the path for GraphQL and includes the cause', () {
+      final failure = describeHttpFailure(_req(), cause: 'offline');
+      expect(failure.target, isNull);
+      expect(
+        failure.toString(),
+        'HTTP request failed: POST /graphql cause=offline',
+      );
+    });
+  });
+
   group('with initialized SDK', () {
     late _Transport transport;
 
@@ -164,6 +191,16 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await Dash0.flush();
       expect((transport.spans.single['status']! as Map)['code'], 2);
+    });
+
+    test('4xx responses keep the status and are errors', () async {
+      final client = Dash0AmplifyHttpClient(inner: _FakeInner(status: 400));
+      await client.send(_req()).response;
+      await Future<void>.delayed(Duration.zero);
+      await Dash0.flush();
+      final span = transport.spans.single;
+      expect(_attr(span, 'http.response.status_code'), '400');
+      expect((span['status']! as Map)['code'], 2);
     });
 
     test('records failures and rethrows them to the caller', () async {

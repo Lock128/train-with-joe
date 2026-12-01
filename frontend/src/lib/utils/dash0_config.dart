@@ -175,3 +175,30 @@ String scrubDash0Url(String url) {
   if (cut < 0) return url;
   return '${url.substring(0, cut)}?REDACTED';
 }
+
+/// True for user agents of headless browsers (`HeadlessChrome`, PhantomJS)
+/// and common automation tools. Dash0 synthetic checks run Headless Chrome.
+bool isAutomatedUserAgent(String? userAgent) {
+  final ua = userAgent?.toLowerCase() ?? '';
+  if (ua.isEmpty) return false;
+  return const [
+    'headlesschrome',
+    'phantomjs',
+    'playwright',
+    'puppeteer',
+    'selenium',
+  ].any(ua.contains);
+}
+
+/// Whether telemetry is recorded in this browser. Automated browsers (Dash0
+/// synthetic checks, end to end tests, crawlers driving headless Chrome) start
+/// with empty storage on every run, so each run would be a new Dash0 session.
+/// They are skipped unless [recordAutomatedFlag]
+/// (`DASH0_RECORD_AUTOMATED_BROWSERS`) is true.
+bool shouldRecordDash0Telemetry({
+  required bool automatedBrowser,
+  required String recordAutomatedFlag,
+}) {
+  if (!automatedBrowser) return true;
+  return parseBoolFlag(recordAutomatedFlag, defaultValue: false);
+}

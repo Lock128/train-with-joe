@@ -451,3 +451,37 @@ endpoint and the same condition returning the `_HEADERS` secret for the headers.
 `DASH0_ENVIRONMENT` production, prod or teamcorner) or `NONPROD_FLUTTER_OTLP_*` (any other value). If
 `DASH0_ENVIRONMENT` is unset it tries the PROD_ pair, then the NONPROD_ pair.
 
+
+## Noise and error findings from Dash0 analysis
+
+- **Synthetic and headless traffic.** Dash0 synthetic checks run Headless Chrome and created a new session on every
+  run. The Flutter web app now skips telemetry when `navigator.webdriver` is set or the user agent is a headless or
+  automation browser (`isAutomatedBrowser()`, `shouldRecordDash0Telemetry()`). Set
+  `--dart-define=DASH0_RECORD_AUTOMATED_BROWSERS=true` to record them anyway. The diagnostics screen shows
+  `automated browser` as init branch. The join page (`src/automated-traffic.ts`) applies the same rule and also skips
+  crawlers (Sogou, Googlebot, Baidu and similar), which caused the slow LCP outliers. Run the join page tests with
+  `npm test` (`node --test src/*.test.mjs scripts/*.test.mjs`).
+- **`POST /` with HTTP 400.** This is a Cognito Identity call (`AWSCognitoIdentityService.GetId`). The identity pool has
+  `allowUnauthenticatedIdentities: false`, so Amplify's `fetchAuthSession()` for a signed-out user is rejected. The
+  startup session check in `main.dart` ran for every visitor; it now runs in debug builds only. Other Amplify calls
+  that need credentials for a signed-out user can still produce this 400, which is expected.
+- **Failed requests without status.** `Dash0AmplifyHttpClient` now finishes spans of failed requests with a
+  `Dash0HttpFailure` error. Its message holds the method, path, `X-Amz-Target` (for example
+  `AWSCognitoIdentityService.GetId`), the status code for 4xx and 5xx responses, and the original exception. This
+  tells Cognito `POST /` apart from AppSync `POST /graphql`.
+- **INP of exactly 1000 ms on Flutter.** Not verified. The likely cause is that Flutter web draws to a canvas, so the
+  browser web-vitals measurement of interactions is not meaningful, and the value comes from the SDK. The SDK exposes no
+  hook to clamp or drop vitals, so nothing is filtered in this repository. Treat Flutter INP as unreliable, use the join
+  page for INP, and report the fixed value to the `flutter-dash0-sdk` maintainers.
+
+## Source maps for web errors (optional)
+
+The web workflows build with `flutter build web --release --source-maps` and, after the build that is deployed, upload the maps with `dash0 -X debuginfo upload --type source-map frontend/src/build/web` (dash0 CLI 1.25.0). Dash0 uses them to show original Dart frames for browser errors. The upload is skipped, and the build still passes, when the secrets below are not set. The repository owner must create them:
+
+| Name | Kind | Value |
+|------|------|-------|
+| `DASH0_DEBUGINFO_AUTH_TOKEN` | secret | Dash0 auth token with the `ingest:debuginfo` permission (an ingest token works). Only the token, not the `Authorization=Bearer` header string. |
+| `DASH0_DEBUGINFO_OTLP_URL` | secret | Your Dash0 OTLP endpoint URL (for example `https://ingress.eu-west-1.aws.dash0.com`). |
+| `DASH0_SOURCEMAP_BASE_URL` | repository variable, optional | Public URL the web build is served from, with a trailing slash. When set, maps are keyed by script URL. When unset, the CLI keys them by debug ID and warns. |
+
+Because `--source-maps` also publishes the `.map` files with the site, anyone can read the Dart source of the web build.

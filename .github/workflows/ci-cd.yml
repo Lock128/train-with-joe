@@ -319,7 +319,55 @@ jobs:
       - name: Build Flutter web app
         if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
         working-directory: frontend/src
-        run: flutter build web --release --dart-define=COMMIT_ID=${{ github.sha }} --dart-define=GITHUB_RUN_NUMBER=${{ github.run_number }} --dart-define-from-file=otlp_config.json
+        run: |
+          build_web() {
+            flutter build web --release "$@" --dart-define=COMMIT_ID=${{ github.sha }} --dart-define=GITHUB_RUN_NUMBER=${{ github.run_number }} --dart-define-from-file=otlp_config.json
+          }
+          # Source maps are best-effort: if the build fails with --source-maps, retry without it.
+          build_web --source-maps || {
+            echo "::warning::flutter build web --source-maps failed, retrying without source maps"
+            build_web
+          }
+
+      - name: Check Dash0 source map upload secrets
+        continue-on-error: true
+        id: dash0-sourcemaps
+        if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          DASH0_DEBUGINFO_AUTH_TOKEN: ${{ secrets.DASH0_DEBUGINFO_AUTH_TOKEN }}
+          DASH0_DEBUGINFO_OTLP_URL: ${{ secrets.DASH0_DEBUGINFO_OTLP_URL }}
+        run: |
+          if [ -n "$DASH0_DEBUGINFO_AUTH_TOKEN" ] && [ -n "$DASH0_DEBUGINFO_OTLP_URL" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "DASH0_DEBUGINFO_AUTH_TOKEN or DASH0_DEBUGINFO_OTLP_URL is not set, skipping source map upload."
+          fi
+
+      - name: Set up Dash0 CLI
+        continue-on-error: true
+        if: steps.dash0-sourcemaps.outputs.enabled == 'true'
+        uses: dash0hq/dash0-cli/.github/actions/setup@v1.25.0
+        with:
+          version: '1.25.0'
+
+      - name: Upload Dash0 source maps
+        continue-on-error: true
+        if: steps.dash0-sourcemaps.outputs.enabled == 'true'
+        working-directory: frontend/src
+        env:
+          DASH0_AUTH_TOKEN: ${{ secrets.DASH0_DEBUGINFO_AUTH_TOKEN }}
+          DASH0_OTLP_URL: ${{ secrets.DASH0_DEBUGINFO_OTLP_URL }}
+          # Optional repository variable: public URL the web build is served from (for example https://app.example.com/app/)
+          SOURCEMAP_BASE_URL: ${{ vars.DASH0_SOURCEMAP_BASE_URL }}
+        run: |
+          {
+            if [ -n "$SOURCEMAP_BASE_URL" ]; then
+              dash0 -X debuginfo upload --type source-map build/web --otlp-url "$DASH0_OTLP_URL" --base-url "$SOURCEMAP_BASE_URL"
+            else
+              dash0 -X debuginfo upload --type source-map build/web --otlp-url "$DASH0_OTLP_URL"
+            fi
+          } || echo "::warning::Dash0 source map upload failed. The deploy continues without uploaded source maps."
 
       - name: Inject join page config
         if: needs.changes.outputs.join_page == 'true' || github.event_name == 'workflow_dispatch'
@@ -374,7 +422,7 @@ jobs:
       - name: Deploy frontend to S3
         if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          aws s3 sync frontend/src/build/web "s3://${{ steps.cf-ids.outputs.frontend_bucket }}" --delete
+          aws s3 sync frontend/src/build/web "s3://${{ steps.cf-ids.outputs.frontend_bucket }}" --delete --exclude "*.map"
 
       - name: Deploy join page to S3
         if: needs.changes.outputs.join_page == 'true' || github.event_name == 'workflow_dispatch'

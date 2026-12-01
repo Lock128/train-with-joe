@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:dash0_flutter_sdk/dash0_flutter_sdk.dart';
 
 import 'models/app_version.dart';
+import 'utils/automated_browser.dart';
 import 'utils/dash0_amplify_http_client.dart';
 import 'utils/dash0_config.dart';
 import 'utils/dash0_device.dart';
@@ -112,6 +113,15 @@ Future<void> _initializeOpenTelemetry() async {
     if (otlpEndpoint.isEmpty || authToken == null) {
       diagnostics.recordNotConfigured();
       debugPrint('Dash0: no OTLP endpoint or auth token, telemetry disabled');
+      return;
+    }
+
+    // Headless browsers (Dash0 synthetic checks, Playwright) would create a
+    // new RUM session per run, so they are skipped unless opted in.
+    const recordAutomatedFlag = String.fromEnvironment('DASH0_RECORD_AUTOMATED_BROWSERS', defaultValue: '');
+    if (!shouldRecordDash0Telemetry(automatedBrowser: isAutomatedBrowser(), recordAutomatedFlag: recordAutomatedFlag)) {
+      diagnostics.recordAutomatedBrowser();
+      debugPrint('Dash0: automated browser detected, telemetry skipped');
       return;
     }
 
@@ -246,13 +256,18 @@ class _MyAppState extends State<MyApp> {
       await Amplify.configure(amplifyconfig);
       debugPrint('Amplify configured successfully');
 
-      // Verify authentication session
-      try {
-        final session = await Amplify.Auth.fetchAuthSession();
-        debugPrint('Post-config session check: ${session.runtimeType}');
-        debugPrint('Post-config is signed in: ${session.isSignedIn}');
-      } catch (e) {
-        debugPrint('Post-config session error: $e');
+      // Verify authentication session (debug only). For a signed-out user
+      // this makes Amplify call Cognito Identity GetId, which the identity
+      // pool rejects with HTTP 400 because unauthenticated identities are
+      // disabled. That showed up as `POST /` 400 errors in Dash0.
+      if (kDebugMode) {
+        try {
+          final session = await Amplify.Auth.fetchAuthSession();
+          debugPrint('Post-config session check: ${session.runtimeType}');
+          debugPrint('Post-config is signed in: ${session.isSignedIn}');
+        } catch (e) {
+          debugPrint('Post-config session error: $e');
+        }
       }
 
       setState(() {

@@ -6,7 +6,7 @@
     "build": "ng build --configuration production --base-href /",
     "predev": "node scripts/generate-dash0-config.mjs",
     "dev": "ng serve",
-    "test": "echo '⚠️ No tests configured for join page - consider adding tests' && exit 0"
+    "test": "node --test src/*.test.mjs scripts/*.test.mjs"
   },
   "dependencies": {
     "@angular/animations": "^22.3.0",

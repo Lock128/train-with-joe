@@ -15,6 +15,7 @@ import 'dash0_config.dart';
 
 /// Init outcome strings used by [Dash0Diagnostics.initBranch].
 const String dash0InitBranchNotConfigured = 'no endpoint or token';
+const String dash0InitBranchAutomatedBrowser = 'automated browser';
 const String dash0InitBranchInitialized = 'initialized';
 const String dash0InitBranchFailedPrefix = 'init failed: ';
 
@@ -204,6 +205,10 @@ class Dash0Diagnostics {
 
   void recordNotConfigured() {
     initBranch = dash0InitBranchNotConfigured;
+  }
+
+  void recordAutomatedBrowser() {
+    initBranch = dash0InitBranchAutomatedBrowser;
   }
 
   void recordInitialized({required Set<Dash0Instrumentation> instrumentations, required bool propagation}) {
