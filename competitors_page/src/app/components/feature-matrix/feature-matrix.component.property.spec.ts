@@ -5,7 +5,7 @@ import * as fc from 'fast-check';
 import { FeatureMatrixComponent } from './feature-matrix.component';
 import type {
   CompetitorData,
-  TrainWithJoeData,
+  YourProductData,
   FeatureComparison,
   FeatureStatus,
 } from '../../models/competitor.interface';
@@ -69,7 +69,7 @@ describe('FeatureMatrixComponent - Property Tests', () => {
       }),
       { minLength: 1, maxLength: 2 },
     ),
-  }) as fc.Arbitrary<TrainWithJoeData>;
+  }) as fc.Arbitrary<YourProductData>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

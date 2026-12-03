@@ -6,7 +6,7 @@ import { ComparisonOverviewComponent } from './comparison-overview.component';
 import { CompetitorDataService } from '../../services/competitor-data.service';
 import { OGMetaService } from '../../services/og-meta.service';
 import { AnalyticsService } from '../../services/analytics.service';
-import type { CompetitorData, TrainWithJoeData } from '../../models/competitor.interface';
+import type { CompetitorData, YourProductData } from '../../models/competitor.interface';
 import * as fc from 'fast-check';
 
 /**
@@ -53,7 +53,7 @@ describe('ComparisonOverviewComponent - Accessibility Property Tests', () => {
     },
   ];
 
-  const mockTrainWithJoeData: TrainWithJoeData = {
+  const mockYourProductData: YourProductData = {
     uniqueFeatures: ['AI-powered content enhancement'],
     pricing: [
       {
@@ -69,7 +69,7 @@ describe('ComparisonOverviewComponent - Accessibility Property Tests', () => {
   beforeEach(async () => {
     const competitorDataServiceSpy = vi.fn();
     competitorDataServiceSpy.loadCompetitorData = vi.fn();
-    competitorDataServiceSpy.getTrainWithJoeData = vi.fn();
+    competitorDataServiceSpy.getYourProductData = vi.fn();
 
     const ogMetaServiceSpy = vi.fn();
     ogMetaServiceSpy.updateComparisonOverviewMeta = vi.fn();
@@ -93,7 +93,7 @@ describe('ComparisonOverviewComponent - Accessibility Property Tests', () => {
     mockCompetitorDataService = TestBed.inject(CompetitorDataService) as any;
 
     mockCompetitorDataService.loadCompetitorData.mockReturnValue(Promise.resolve(mockCompetitors));
-    mockCompetitorDataService.getTrainWithJoeData.mockReturnValue(mockTrainWithJoeData);
+    mockCompetitorDataService.getYourProductData.mockReturnValue(mockYourProductData);
   });
 
   /**

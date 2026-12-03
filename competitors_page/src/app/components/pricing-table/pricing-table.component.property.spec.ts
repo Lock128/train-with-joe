@@ -6,7 +6,7 @@ import { PricingTableComponent } from './pricing-table.component';
 import { FeatureMatrixComponent } from '../feature-matrix/feature-matrix.component';
 import type {
   CompetitorData,
-  TrainWithJoeData,
+  YourProductData,
   PricingTier,
   FeatureComparison,
   FeatureStatus,
@@ -65,7 +65,7 @@ describe('Responsive Design Property Tests', () => {
   const trainWithJoeArb = fc.record({
     uniqueFeatures: fc.array(fc.string({ minLength: 10, maxLength: 100 }), { minLength: 1, maxLength: 5 }),
     pricing: fc.array(pricingTierArb, { minLength: 1, maxLength: 3 }),
-  }) as fc.Arbitrary<TrainWithJoeData>;
+  }) as fc.Arbitrary<YourProductData>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
