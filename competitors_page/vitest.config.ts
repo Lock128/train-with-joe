@@ -22,11 +22,8 @@ export default defineConfig({
     },
     // Use threads instead of forks for better Angular compatibility
     pool: 'threads',
-    poolOptions: {
-      threads: {
-        singleThread: true,
-      },
-    },
+    // Single worker (replaces poolOptions.threads.singleThread removed in Vitest 4)
+    maxWorkers: 1,
     // Disable isolation to prevent TestBed issues
     isolate: false,
     // Run tests sequentially to avoid TestBed conflicts

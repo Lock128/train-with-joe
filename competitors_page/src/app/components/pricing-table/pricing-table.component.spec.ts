@@ -2,7 +2,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { PricingTableComponent } from './pricing-table.component';
-import type { CompetitorData, TrainWithJoeData } from '../../models/competitor.interface';
+import type { CompetitorData, YourProductData } from '../../models/competitor.interface';
 
 describe('PricingTableComponent', () => {
   let component: PricingTableComponent;
@@ -56,7 +56,7 @@ describe('PricingTableComponent', () => {
     },
   ];
 
-  const mockTrainWithJoe: TrainWithJoeData = {
+  const mockTrainWithJoe: YourProductData = {
     uniqueFeatures: ['AI content enhancement', 'Advanced mention resolution'],
     pricing: [
       {

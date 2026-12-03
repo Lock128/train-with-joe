@@ -116,7 +116,7 @@ describe('User Journey Integration Tests', () => {
       getAllCompetitors: vi.fn(),
       getCompetitorBySlug: vi.fn(),
       getOverallDataFreshness: vi.fn(),
-      getTrainWithJoeData: vi.fn(),
+      getYourProductData: vi.fn(),
       isDataOutdated: vi.fn(),
       competitors$: {
         pipe: vi.fn().mockReturnValue({
@@ -186,7 +186,7 @@ describe('User Journey Integration Tests', () => {
       averageDataAge: 0,
       needsUpdateCount: 0,
     });
-    competitorDataService.getTrainWithJoeData.mockReturnValue({
+    competitorDataService.getYourProductData.mockReturnValue({
       uniqueFeatures: ['AI Content Generation', 'Mention Resolution'],
       pricing: [
         {
@@ -215,6 +215,8 @@ describe('User Journey Integration Tests', () => {
       await router.navigate(['']);
       fixture.detectChanges();
       await fixture.whenStable();
+      // Re-render once the async data load in ngOnInit has resolved
+      fixture.detectChanges();
 
       // Check if feature matrix is displayed - look for the actual selector used in overview
       const featureMatrix = fixture.debugElement.query(By.css('.feature-matrix, .feature-matrix-section'));
@@ -286,6 +288,8 @@ describe('User Journey Integration Tests', () => {
       await router.navigate(['buffer']);
       fixture.detectChanges();
       await fixture.whenStable();
+      // Re-render once the async data load in ngOnInit has resolved
+      fixture.detectChanges();
 
       // Check if competitor detail content is displayed - look for actual selectors
       const competitorName = fixture.debugElement.query(By.css('h1, .competitor-name, .hero-section h1'));
@@ -300,7 +304,7 @@ describe('User Journey Integration Tests', () => {
 
       // Check if feature comparison is displayed - look for actual component selectors
       const featureComparison = fixture.debugElement.query(
-        By.css('app-feature-matrix, .feature-matrix, .feature-comparison'),
+        By.css('app-feature-matrix, .feature-matrix, .feature-comparison, .feature-comparison-section'),
       );
       expect(featureComparison).toBeTruthy();
     });

@@ -52,7 +52,7 @@ describe('CompetitorDataService', () => {
     lastUpdated: '2024-12-30',
   };
 
-  const mockTrainWithJoeData = {
+  const mockYourProductData = {
     uniqueFeatures: [
       'AI-powered content enhancement via Amazon Bedrock',
       'Advanced mention resolution across platforms',
@@ -71,7 +71,7 @@ describe('CompetitorDataService', () => {
 
   const mockConfiguration: CompetitorConfiguration = {
     competitors: [mockCompetitorData],
-    trainWithJoe: mockTrainWithJoeData,
+    yourProduct: mockYourProductData,
   };
 
   beforeEach(async () => {
@@ -437,7 +437,7 @@ describe('CompetitorDataService', () => {
       service.clearData();
 
       expect(service.getAllCompetitors()).toEqual([]);
-      expect(service.getTrainWithJoeData()).toBeNull();
+      expect(service.getYourProductData()).toBeNull();
     });
   });
 
@@ -491,11 +491,11 @@ describe('CompetitorDataService', () => {
       });
     });
 
-    it('should emit train with joe data changes', () => {
+    it('should emit your product data changes', () => {
       return new Promise<void>((done) => {
-        service.trainWithJoe$.subscribe((trainWithJoe) => {
-          if (trainWithJoe) {
-            expect(trainWithJoe).toEqual(mockTrainWithJoeData);
+        service.yourProduct$.subscribe((yourProduct) => {
+          if (yourProduct) {
+            expect(yourProduct).toEqual(mockYourProductData);
             done();
           }
         });
@@ -578,7 +578,7 @@ describe('CompetitorDataService', () => {
             // Missing required fields
           },
         ],
-        trainWithJoe: null, // Missing trainWithJoe data
+        yourProduct: null, // Missing yourProduct data
       };
 
       const validation = service.validateConfigurationComprehensive(invalidConfig);
