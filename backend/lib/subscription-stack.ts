@@ -1,3 +1,4 @@
+import { OTEL_COMPATIBLE_BUNDLING_FOOTER } from './util/lambda-bundling';
 import * as cdk from 'aws-cdk-lib';
 import * as path from 'path';
 import type { Construct } from 'constructs';
@@ -38,6 +39,7 @@ export class SubscriptionStack extends cdk.Stack {
         SUBSCRIPTIONS_TABLE_NAME: table.tableName,
       },
       bundling: {
+        ...OTEL_COMPATIBLE_BUNDLING_FOOTER,
         minify: true,
         sourceMap: true,
         externalModules: ['aws-sdk'],

@@ -10,6 +10,7 @@ import { SubscriptionStack } from '../lib/subscription-stack';
 import { DistributionStack } from '../lib/distribution-stack';
 import { CertificateStack } from '../lib/certificate-stack';
 import { LambdaServiceNameAspect } from '../lib/util/lambda-service-name-aspect';
+import { applyOtelTracingToLambdas } from '../lib/util/otel-lambda-tracing-aspect';
 
 const app = new cdk.App();
 
@@ -17,6 +18,13 @@ const app = new cdk.App();
 cdk.Aspects.of(app).add(new LambdaServiceNameAspect());
 
 const namespace = process.env.NODE_ENV ?? `sandbox-${os.userInfo().username.replace('_', '-').toLowerCase()}`;
+
+// Opt-in backend traces to Dash0: only active when BACKEND_OTLP_ENDPOINT is set (see SETUP_OTEL.md)
+applyOtelTracingToLambdas(app, {
+  namespace,
+  otlpEndpoint: process.env.BACKEND_OTLP_ENDPOINT,
+  otlpHeaders: process.env.BACKEND_OTLP_HEADERS,
+});
 
 console.log('CDK Default Account:');
 console.log(process.env.CDK_DEFAULT_ACCOUNT);
