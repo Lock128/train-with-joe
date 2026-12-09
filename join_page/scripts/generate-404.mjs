@@ -7,6 +7,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function promote404(browserDir) {
+  // Angular writes the client-side rendering fallback index.csr.html. It is an indexable copy of the shell
+  // that nothing links to, so it must not be deployed.
+  rmSync(resolve(browserDir, 'index.csr.html'), { force: true });
   const source = resolve(browserDir, '404/index.html');
   const target = resolve(browserDir, '404.html');
   if (!existsSync(source)) {

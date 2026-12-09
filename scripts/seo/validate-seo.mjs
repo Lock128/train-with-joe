@@ -11,7 +11,8 @@
 // Per site: sitemap.xml and the built pages agree (both directions, noindex pages excluded), robots.txt names the
 // sitemap, llms.txt exists.
 //
-// Skipped: meta-refresh redirect pages, index.csr.html, files without a <head>. 404.html only has to be noindex.
+// Also: robots.txt policy (search bots allowed, training crawlers blocked, "*" not disallowed) and no index.csr.html.
+// Skipped: meta-refresh redirect pages, files without a <head>. 404.html only has to be noindex.
 // Profiles set defaults for the three public apps:
 //   join         sitemap required (default)
 //   competitors  no sitemap, every page must be noindex (SEO_INDEXABLE is false), origin includes the /compare base
@@ -23,6 +24,70 @@ import { fileURLToPath } from 'node:url';
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MIN = 70;
 export const DESCRIPTION_MAX = 160;
+
+// Policy: search and answer bots may crawl, model training crawlers are blocked (see documentation/SEO.md).
+export const ALLOWED_BOTS = [
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Claude-SearchBot',
+  'Claude-User',
+  'DuckAssistBot',
+];
+export const BLOCKED_BOTS = [
+  'GPTBot',
+  'CCBot',
+  'ClaudeBot',
+  'Google-Extended',
+  'Applebot-Extended',
+  'Bytespider',
+  'Meta-ExternalAgent',
+  'cohere-ai',
+];
+
+/** Maps lower-cased user agent to its rules, for example { 'gptbot': [{ type: 'disallow', path: '/' }] }. */
+export function parseRobots(text) {
+  const groups = new Map();
+  let current = [];
+  let inRules = false;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, '').trim();
+    const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    if (key === 'user-agent') {
+      if (inRules) current = [];
+      inRules = false;
+      const name = m[2].trim().toLowerCase();
+      if (!groups.has(name)) groups.set(name, []);
+      current.push(name);
+    } else if (key === 'allow' || key === 'disallow') {
+      inRules = true;
+      for (const name of current) groups.get(name).push({ type: key, path: m[2].trim() });
+    }
+  }
+  return groups;
+}
+
+export function checkRobotsPolicy(text) {
+  const errors = [];
+  const groups = parseRobots(text);
+  const blocksAll = (rules) => rules.some((r) => r.type === 'disallow' && r.path === '/');
+  const star = groups.get('*');
+  if (!star) errors.push('robots.txt has no "User-agent: *" group');
+  else if (blocksAll(star)) errors.push('robots.txt disallows "*": crawlers could not see the robots meta tag');
+  for (const bot of ALLOWED_BOTS) {
+    const rules = groups.get(bot.toLowerCase());
+    if (!rules) errors.push(`robots.txt has no group for search bot ${bot}`);
+    else if (blocksAll(rules)) errors.push(`robots.txt disallows search bot ${bot}`);
+  }
+  for (const bot of BLOCKED_BOTS) {
+    const rules = groups.get(bot.toLowerCase());
+    if (!rules || !blocksAll(rules)) errors.push(`robots.txt must disallow training crawler ${bot}`);
+  }
+  return errors;
+}
 
 export const PROFILES = {
   join: { sitemap: true, requireNoindex: false, routes: {} },
@@ -92,7 +157,10 @@ export function validateSeo(distDir, options) {
   for (const file of listHtml(distDir)) {
     const rel = relative(distDir, file).split(sep).join('/');
     const html = readFileSync(file, 'utf8');
-    if (rel === 'index.csr.html') continue;
+    if (rel === 'index.csr.html') {
+      errors.push('index.csr.html must not be deployed (an indexable copy of the shell, removed by generate-404.mjs)');
+      continue;
+    }
     if (metaTags(html).some((a) => a['http-equiv']?.toLowerCase() === 'refresh')) continue;
     if (rel === '404.html') {
       if (!/noindex/i.test(metaContent(html, 'name', 'robots') ?? '')) errors.push('404.html must be noindex');
@@ -196,7 +264,10 @@ export function validateSeo(distDir, options) {
 
   const robots = resolve(distDir, 'robots.txt');
   if (!existsSync(robots)) errors.push('robots.txt is missing');
-  else if (sitemapRequired) {
+  else {
+    errors.push(...checkRobotsPolicy(readFileSync(robots, 'utf8')));
+  }
+  if (existsSync(robots) && sitemapRequired) {
     const sitemapLine = readFileSync(robots, 'utf8').match(/^Sitemap:\s*(\S+)/im)?.[1];
     if (!sitemapLine) errors.push('robots.txt has no Sitemap line');
     else if (!sitemapLine.startsWith(origin)) errors.push(`robots.txt Sitemap ${sitemapLine} is not on ${origin}`);

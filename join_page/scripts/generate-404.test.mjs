@@ -27,3 +27,16 @@ test('fails when nothing was prerendered', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('removes the index.csr.html fallback so it is not deployed', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'twj-404-'));
+  try {
+    mkdirSync(join(dir, '404'));
+    writeFileSync(join(dir, '404/index.html'), '<h1>Page not found</h1>');
+    writeFileSync(join(dir, 'index.csr.html'), '<html></html>');
+    promote404(dir);
+    assert.equal(existsSync(join(dir, 'index.csr.html')), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

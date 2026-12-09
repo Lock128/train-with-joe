@@ -1,36 +1,53 @@
-# Train with Joe comparison pages: crawling is allowed, including by AI crawlers.
-# While SEO_INDEXABLE is false in src/app/seo/seo.config.ts every page carries a noindex robots meta tag
-# (crawlers must be able to fetch pages to see it) and no sitemap is published.
+# Train with Joe comparison pages: noindex is decided (SEO_INDEXABLE is false in src/app/seo/seo.config.ts).
+# Do not Disallow these pages: crawlers must fetch them to see the noindex robots meta tag. No sitemap is published.
+# Search and answer bots are allowed, model training crawlers are blocked.
 # When indexing is enabled, scripts/generate-sitemap.mjs appends the Sitemap line at build time.
 User-agent: *
 Allow: /
 
-User-agent: GPTBot
+# Search and answer engines: allowed
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: ChatGPT-User
 Allow: /
 
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-Web
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: Google-Extended
+User-agent: Perplexity-User
 Allow: /
 
-User-agent: Applebot-Extended
+User-agent: Claude-SearchBot
 Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+# Model training crawlers: opted out
+User-agent: GPTBot
+Disallow: /
 
 User-agent: CCBot
-Allow: /
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /

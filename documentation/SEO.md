@@ -12,7 +12,7 @@ All three apps are Angular. The join page and competitors_page are prerendered a
 | join_page | `/delete-data` | prerendered | no (`noindex, follow`) | Utility page, not useful as a search result. Not in the sitemap. |
 | join_page | any other path | `404.html`, real HTTP 404 | no (`noindex, follow`) | Before, unknown paths redirected to `/` (soft 404). |
 | join_page | German content | not separate | n/a | The language toggle is client-side, there are no `/de` routes. |
-| competitors_page | `/`, 13 slugs under `/compare/<slug>` | prerendered | no (`noindex, follow`) | `SEO_INDEXABLE` is false, see Report only. |
+| competitors_page | `/`, 13 slugs under `/compare/<slug>` | prerendered | no (`noindex, follow`) | Decided: stays noindex, see competitors_page. |
 | competitors_page | unknown slug or path | `404.html` | no | |
 | profile_cards | `/leaderboard` | static shell with accurate head tags | yes | The list itself loads client-side. |
 | profile_cards | `/leaderboard/:tab` | client-rendered | no (runtime `noindex`) | Same content as `/leaderboard`, tab is a view state. |
@@ -74,9 +74,23 @@ Tests: `backend/test/distribution-stack.spec.ts` and `backend/test/viewer-reques
 
 `scripts/patch-robots-for-environment.sh <namespace>` runs after the build and before the S3 sync. Outside `production` it replaces `robots.txt` with `Disallow: /`, deletes `sitemap.xml` and `llms.txt`, and rewrites `<meta name="robots" content="index, follow">` (also `index,follow`) to `noindex, nofollow` in every `*.html` file of the join page build, not only the root `index.html`. The validator must run before this script, because it expects a sitemap. `scripts/patch-robots-for-environment.test.ts` covers both modes.
 
+## robots.txt policy for AI crawlers
+
+Decided for `join_page`, `competitors_page` and `profile_cards`. All three `robots.txt` files use the same groups (reference: `lockhead-cloud/astro-blog/public/robots.txt`):
+
+- `User-agent: *` is `Allow: /`.
+- Search and answer bots are allowed: `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Perplexity-User`, `Claude-SearchBot`, `Claude-User`, `DuckAssistBot`. They fetch pages to answer a user's question or to build a search index.
+- Model training crawlers are disallowed with `Disallow: /`: `GPTBot`, `CCBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `Bytespider`, `Meta-ExternalAgent`, `cohere-ai`.
+- The `Sitemap:` line stays (join_page, profile_cards, and competitors_page only when indexing is enabled).
+- The old groups for `Claude-Web` and `anthropic-ai` were removed. They were `Allow` entries from the previous "allow everyone" policy.
+
+`robots.txt` is advisory. Crawlers that ignore it are not blocked. The non-production patch (below) still replaces the whole file with `Disallow: /`.
+
+`scripts/seo/validate-seo.mjs` enforces the policy for every profile: `*` must not be disallowed, no search bot may be disallowed or missing, and every training crawler must have `Disallow: /`.
+
 ## Build outputs
 
-`npm run build` in `join_page/` writes `sitemap.xml` (with `lastmod` from git), `robots.txt` (all crawlers allowed, including AI crawlers), `llms.txt` and `404.html`.
+`npm run build` in `join_page/` writes `sitemap.xml` (with `lastmod` from git), `robots.txt` (policy above), `llms.txt` and `404.html`. The postbuild script `scripts/generate-404.mjs` (join_page and competitors_page) also deletes `index.csr.html`, the client-side rendering fallback that Angular writes next to the prerendered `index.html`. Nothing links to it, but it was an indexable copy of the home page that the S3 sync would have uploaded. The validator fails if the file is present.
 
 ## Validator
 
@@ -90,7 +104,7 @@ node scripts/seo/validate-seo.mjs --dir profile_cards/dist/browser --origin http
 
 `npm run seo:validate` in `join_page/` runs the first command. Profiles set defaults: `join` requires a sitemap, `competitors` has no sitemap and requires every page to be `noindex`, `cards` maps the client-rendered `index.html` to `/leaderboard`. `--sitemap`, `--no-sitemap` and `--route <file>=<path>` override them.
 
-Per page it checks: title (60 characters at most, unique), description (70 to 160 characters, unique), one `h1`, one absolute canonical on the origin that matches the route, `og:title`, `og:description`, `og:url`, `og:image`, `twitter:card`, JSON-LD that parses, and `alt` on every `<img>`. Per site it checks that sitemap and built pages agree, that `noindex` pages are not in the sitemap, that `robots.txt` has a `Sitemap:` line on the origin, that `llms.txt` exists, and that `404.html` is `noindex`. It exits 1 and lists every problem on failure. Unit tests: `scripts/seo/validate-seo.test.ts`.
+Per page it checks: title (60 characters at most, unique), description (70 to 160 characters, unique), one `h1`, one absolute canonical on the origin that matches the route, `og:title`, `og:description`, `og:url`, `og:image`, `twitter:card`, JSON-LD that parses, and `alt` on every `<img>`. Per site it checks the `robots.txt` policy (see above), that `index.csr.html` is absent, that sitemap and built pages agree, that `noindex` pages are not in the sitemap, that `robots.txt` has a `Sitemap:` line on the origin, that `llms.txt` exists, and that `404.html` is `noindex`. It exits 1 and lists every problem on failure. Unit tests: `scripts/seo/validate-seo.test.ts`.
 
 CI: `ci-cd.yml` builds and validates the join page in `join-page-test`, and builds and validates competitors_page and profile_cards in `public-sites-seo`. `ci-cd.yml`, `promotion-pipeline.yml` and `production-deployment.yml` run the validator right after the join page build, before the robots patch. No workflow prints the environment or secret values. The files under `.github/` are owned by the devops team.
 
@@ -104,7 +118,7 @@ Set the repository variable `GOOGLE_SITE_VERIFICATION` to the `content` value of
 
 ## Consent for telemetry
 
-Dash0 web telemetry (join page, profile_cards) and Google Analytics (competitors_page) start only after a visitor accepts the cookie banner. Rejecting or ignoring the banner loads nothing. The consent storage key is `twj_consent` in all apps.
+Dash0 web telemetry (join page, profile_cards) and Google Analytics (competitors_page) start only after a visitor accepts the cookie banner. No analytics is in use at the moment: `gtag` is only injected when `GA_MEASUREMENT_ID` is a real `G-...` id at build time, and none is configured. Rejecting or ignoring the banner loads nothing. The consent storage key is `twj_consent` in all apps.
 
 ## competitors_page
 
@@ -117,9 +131,19 @@ Settings live in `src/app/seo/seo.config.ts`:
 
 Titles and descriptions are built in `src/app/seo/page-seo.ts` (title at most 60 characters, descriptions 148 to 151 characters for the current data). The titles are generic ("Train with Joe vs X: Features and Pricing") because the data and the page copy disagree about the topic. Content was not deleted or merged. The social image is `your-product-logo.png` (512x96) because the referenced `og-compare.png` never existed. Competitor logo files named in `competitors.json` (for example `socialflow-logo.svg`) do not exist in `src/assets/images/competitors/` (those files are named after real products), so logos are broken images with alt text.
 
-Unknown paths and unknown slugs show the not-found page (noindex). The robots file allows crawling, including AI crawlers.
+Unknown paths and unknown slugs show the not-found page (noindex).
 
-Google Analytics loads only after consent and only when `GA_MEASUREMENT_ID` is set at build time to a real GA4 id (`G-...`). The placeholder `GA_MEASUREMENT_ID` is never loaded. `scripts/generate-site-config.mjs` writes the gitignored `src/site-config.generated.ts` before build and test. The consent storage key (`twj_consent`) matches `join_page`, the banner is English only.
+**Decision: competitors_page stays noindex** (confirmed by the owner). It is enforced in these places:
+
+- Every prerendered page, including `404.html`, carries `<meta name="robots" content="noindex, follow">`. The validator profile `competitors` fails on any page that is not noindex.
+- No `sitemap.xml` is built (`scripts/generate-sitemap.mjs` removes any old one) and the validator fails if one exists. `robots.txt` has no `Sitemap:` line.
+- `robots.txt` does not `Disallow` the pages. A blocked crawler cannot fetch the page and never sees `noindex`, and the URL could still be indexed from external links. The file only applies the AI crawler policy above.
+- There is no `X-Robots-Tag` header because the app is not deployed: no CloudFront distribution or workflow serves it (the join page and Flutter app headers are in `backend/lib/distribution-stack.ts`). If it is deployed later, add `X-Robots-Tag: noindex, follow` to its distribution as a second layer.
+- `index.csr.html` is deleted after the build.
+
+To change the decision, set `SEO_INDEXABLE` to `true`, switch the validator profile and update this section.
+
+No analytics is in use right now. Google Analytics loads only after consent and only when `GA_MEASUREMENT_ID` is set at build time to a real GA4 id (`G-...`). The placeholder `GA_MEASUREMENT_ID` is never loaded. `scripts/generate-site-config.mjs` writes the gitignored `src/site-config.generated.ts` before build and test. The consent storage key (`twj_consent`) matches `join_page`, the banner is English only.
 
 ## profile_cards
 
@@ -133,7 +157,7 @@ Dash0 starts only after the visitor accepts the banner (`src/main.ts`).
 
 These findings were not changed.
 
-- **competitors_page topic mismatch and placeholder data.** `competitors.json` describes social media tools with `example-*.com` websites, which contradicts the copy and `index.html` (vocabulary app for kids). The logos named in the data do not exist, and the Open Graph image is the 512x96 `your-product-logo.png` because `og-compare.png` was never created. The pages therefore stay `noindex` (`SEO_INDEXABLE = false`). Decide whether to rewrite the data for the vocabulary market or retire the app. The data is 285 days old according to the build warnings.
+- **competitors_page topic mismatch and placeholder data.** `competitors.json` describes social media tools with `example-*.com` websites, which contradicts the copy and `index.html` (vocabulary app for kids). The logos named in the data do not exist, and the Open Graph image is the 512x96 `your-product-logo.png` because `og-compare.png` was never created. The pages therefore stay `noindex` (`SEO_INDEXABLE = false`, decision confirmed). Decide whether to rewrite the data for the vocabulary market or retire the app. The data is 285 days old according to the build warnings.
 - **No blog.** This repository has no blog, so there is nothing to prune and no hub-and-spoke linking to build.
 - **Cards domain.** profile_cards uses `https://cards.trainwithjoe.com` (README and `environment.prod.ts`), while the main domain is `trainwithjoe.app`. No workflow or stack deploys the app, so the right host is unconfirmed. Update `SITE_URL`, `index.html`, `robots.txt` and the validator arguments when it is decided.
 - **German content.** The DE text is a client-side toggle without `/de` routes, so it cannot be indexed separately and there are no `hreflang` tags.

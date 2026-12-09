@@ -72,3 +72,12 @@ test('only real GA4 ids are accepted, placeholders and empty values are not', ()
   assert.equal(readGaMeasurementId({}), '');
   assert.match(renderSiteConfigFile({ gaMeasurementId: '' }), /gaMeasurementId: ''/);
 });
+
+test('promote404 removes the index.csr.html fallback', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'csr-'));
+  mkdirSync(join(dir, '404'));
+  writeFileSync(join(dir, '404/index.html'), '<html></html>');
+  writeFileSync(join(dir, 'index.csr.html'), '<html></html>');
+  promote404(dir);
+  assert.equal(existsSync(join(dir, 'index.csr.html')), false);
+});
