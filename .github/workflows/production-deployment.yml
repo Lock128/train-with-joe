@@ -454,8 +454,10 @@ jobs:
         run: |
           npm ci
           npm run build
+          npm run seo:validate
         # Dash0 web SDK: reuses the Flutter OTLP secrets (headers must contain Dash0-Dataset=)
         env:
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           OTLP_ENDPOINT: ${{ secrets.PROD_FLUTTER_OTLP_ENDPOINT }}
           OTLP_HEADERS: ${{ secrets.PROD_FLUTTER_OTLP_HEADERS }}
           DASH0_ENVIRONMENT: production

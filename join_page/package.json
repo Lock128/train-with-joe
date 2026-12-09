@@ -7,7 +7,8 @@
     "postbuild": "node scripts/generate-404.mjs && node scripts/generate-sitemap.mjs",
     "predev": "node scripts/generate-dash0-config.mjs && node scripts/generate-site-config.mjs",
     "dev": "ng serve",
-    "test": "node --test src/*.test.mjs src/app/consent/*.test.mjs scripts/*.test.mjs"
+    "test": "node --test src/*.test.mjs src/app/consent/*.test.mjs scripts/*.test.mjs",
+    "seo:validate": "node scripts/validate-seo.mjs dist/train-with-joe-join/browser https://trainwithjoe.app"
   },
   "dependencies": {
     "@angular/animations": "^22.3.2",

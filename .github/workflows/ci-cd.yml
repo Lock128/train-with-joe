@@ -173,6 +173,7 @@ jobs:
         run: |
           echo "⚠️ No tests configured for join_page - running build verification instead"
           npm run build
+          npm run seo:validate
           echo "✅ Build verification completed successfully"
 
   deploy:
