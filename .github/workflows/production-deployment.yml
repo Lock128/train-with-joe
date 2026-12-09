@@ -454,7 +454,6 @@ jobs:
         run: |
           npm ci
           npm run build
-          npm run seo:validate
         # Dash0 web SDK: reuses the Flutter OTLP secrets (headers must contain Dash0-Dataset=)
         env:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
@@ -466,8 +465,18 @@ jobs:
           DASH0_VCS_REF_NAME: ${{ github.ref_name }}
           DASH0_VCS_REPOSITORY_URL: https://github.com/${{ github.repository }}
 
+      - name: Validate join page SEO output
+        working-directory: join_page
+        run: npm run seo:validate
+
       - name: Patch robots.txt for environment
         run: bash scripts/patch-robots-for-environment.sh production
+
+      - name: Write IndexNow key file
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: node scripts/seo/indexnow.mjs write-key --dir join_page/dist/train-with-joe-join/browser
 
       - name: Get CloudFront distribution IDs
         id: cf-ids
@@ -500,7 +509,10 @@ jobs:
 
       - name: Deploy join page to S3
         run: |
-          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete
+          # Hashed bundles never change under the same name: cache for a year. Everything else
+          # (HTML, sitemap, robots, images without hashes) is revalidated after 5 minutes.
+          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete --exclude "*" --include "*.js" --include "*.css" --cache-control "public,max-age=31536000,immutable"
+          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete --exclude "*.js" --exclude "*.css" --cache-control "public,max-age=300"
 
       - name: Invalidate CloudFront caches
         run: |
@@ -508,6 +520,12 @@ jobs:
           aws cloudfront create-invalidation --distribution-id "${{ steps.cf-ids.outputs.frontend_dist_id }}" --paths "/*"
           aws cloudfront create-invalidation --distribution-id "${{ steps.cf-ids.outputs.join_page_dist_id }}" --paths "/*"
           echo "✅ CloudFront cache invalidation initiated for both distributions"
+
+      - name: Notify IndexNow of the new pages
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: node scripts/seo/indexnow.mjs submit --dir join_page/dist/train-with-joe-join/browser --origin https://trainwithjoe.app
 
       - name: Get production application URL
         id: get-url

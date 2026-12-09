@@ -167,14 +167,39 @@ jobs:
         working-directory: join_page
         run: npm test
 
-      - name: Run build verification (no tests available)
-        if: steps.check-tests.outputs.has_tests == 'false'
+      - name: Build join_page and validate SEO output
         working-directory: join_page
         run: |
-          echo "⚠️ No tests configured for join_page - running build verification instead"
           npm run build
           npm run seo:validate
-          echo "✅ Build verification completed successfully"
+
+  public-sites-seo:
+    name: SEO build checks (competitors_page, profile_cards)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # These two apps are built and validated only. No workflow deploys them.
+      - name: Build and validate competitors_page
+        working-directory: competitors_page
+        run: |
+          npm ci
+          npm run build
+          node ../scripts/seo/validate-seo.mjs --dir dist/competitor-comparison/browser --origin https://trainwithjoe.app/compare --profile competitors
+
+      - name: Build and validate profile_cards
+        working-directory: profile_cards
+        run: |
+          npm ci
+          npm run build
+          node ../scripts/seo/validate-seo.mjs --dir dist/browser --origin https://cards.trainwithjoe.com --profile cards
 
   deploy:
     name: Deploy to AWS
@@ -390,6 +415,11 @@ jobs:
           DASH0_VCS_REF_NAME: ${{ github.ref_name }}
           DASH0_VCS_REPOSITORY_URL: https://github.com/${{ github.repository }}
 
+      - name: Validate join page SEO output
+        if: needs.changes.outputs.join_page == 'true' || github.event_name == 'workflow_dispatch'
+        working-directory: join_page
+        run: npm run seo:validate
+
       - name: Patch robots.txt for non-production
         if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.join_page == 'true' || github.event_name == 'workflow_dispatch'
         run: bash scripts/patch-robots-for-environment.sh sandbox
@@ -428,7 +458,10 @@ jobs:
       - name: Deploy join page to S3
         if: needs.changes.outputs.join_page == 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete
+          # Hashed bundles never change under the same name: cache for a year. Everything else
+          # (HTML, sitemap, robots, images without hashes) is revalidated after 5 minutes.
+          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete --exclude "*" --include "*.js" --include "*.css" --cache-control "public,max-age=31536000,immutable"
+          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete --exclude "*.js" --exclude "*.css" --cache-control "public,max-age=300"
 
       - name: Invalidate CloudFront caches
         if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.join_page == 'true' || github.event_name == 'workflow_dispatch'

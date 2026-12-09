@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, test } from 'vitest';
 import { App } from 'aws-cdk-lib';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 
@@ -28,9 +28,7 @@ describe('DistributionStack SEO behaviour', () => {
     template.hasResourceProperties('AWS::CloudFront::Distribution', {
       DistributionConfig: Match.objectLike({
         Comment: Match.stringLikeRegexp('Frontend'),
-        CustomErrorResponses: Match.arrayWith([
-          { ErrorCode: 404, ResponseCode: 200, ResponsePagePath: '/index.html' },
-        ]),
+        CustomErrorResponses: Match.arrayWith([{ ErrorCode: 404, ResponseCode: 200, ResponsePagePath: '/index.html' }]),
       }),
     });
   });
