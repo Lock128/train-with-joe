@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../services/translation.service';
+import { ConsentService } from '../consent/consent.service';
 
 @Component({
   selector: 'app-terms',
@@ -15,6 +16,15 @@ import { TranslationService } from '../services/translation.service';
           <button class="btn-lang-dark" (click)="i18n.toggleLanguage()">
             {{ i18n.currentLang() === 'en' ? '🇩🇪 DE' : '🇬🇧 EN' }}
           </button>
+        </nav>
+
+        <nav class="breadcrumb" [attr.aria-label]="i18n.t('breadcrumb.label')">
+          <ol>
+            <li>
+              <a routerLink="/">{{ i18n.t('breadcrumb.home') }}</a>
+            </li>
+            <li aria-current="page">{{ i18n.t('footer.terms') }}</li>
+          </ol>
         </nav>
 
         <article class="legal-content" *ngIf="i18n.currentLang() === 'en'">
@@ -265,6 +275,12 @@ import { TranslationService } from '../services/translation.service';
           <a routerLink="/privacy">{{ i18n.t('footer.privacy') }}</a>
           <span class="separator">•</span>
           <a routerLink="/impressum">{{ i18n.t('footer.impressum') }}</a>
+          <span class="separator">•</span>
+          <a routerLink="/delete-data">{{ i18n.t('footer.deleteData') }}</a>
+          <span class="separator">•</span>
+          <button type="button" class="link-button" (click)="consent.openSettings()">
+            {{ i18n.t('footer.cookieSettings') }}
+          </button>
         </footer>
       </div>
     </div>
@@ -275,5 +291,8 @@ export class TermsComponent {
   currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   currentDateDe = new Date().toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
 
-  constructor(public i18n: TranslationService) {}
+  constructor(
+    public i18n: TranslationService,
+    public consent: ConsentService,
+  ) {}
 }

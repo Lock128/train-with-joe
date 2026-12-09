@@ -1,6 +1,9 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { ConsentService } from '../consent/consent.service';
+import { FAQ_KEYS } from '../services/seo.service';
 import { AuthService } from '../services/auth.service';
 import { TranslationService } from '../services/translation.service';
 import { environment } from '../../environments/environment';
@@ -10,7 +13,7 @@ type FormStep = 'register' | 'verify';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
 })
@@ -25,11 +28,13 @@ export class HomeComponent {
   currentYear = new Date().getFullYear();
   step: FormStep = 'register';
   readonly loginUrl = environment.appUrl;
+  readonly faqKeys = FAQ_KEYS;
 
   constructor(
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
     public i18n: TranslationService,
+    public consent: ConsentService,
   ) {}
 
   async onRegister() {
