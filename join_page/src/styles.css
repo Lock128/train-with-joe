@@ -1,3 +1,14 @@
+/* Nunito variable font, self-hosted (latin subset, SIL OFL, see assets/fonts/OFL.txt). Preloaded in index.html. */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('/assets/fonts/nunito-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -85,4 +96,44 @@ body {
     padding: 12px 24px;
     font-size: 16px;
   }
+}
+
+/* Footer button that looks like the surrounding links (e.g. "Cookie settings"). */
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+/* FAQ on the home page (global so the home component stays within its style budget). */
+.faq-list {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.faq-item {
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(43, 108, 176, 0.15);
+}
+
+.faq-item h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #2D3436;
+  margin-bottom: 8px;
+}
+
+.faq-item p {
+  font-size: 16px;
+  color: #636E72;
+  line-height: 1.7;
 }

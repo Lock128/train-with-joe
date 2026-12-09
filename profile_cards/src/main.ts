@@ -2,8 +2,13 @@ import { initDash0 } from './dash0';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { AppComponent } from './app/app.component';
+import { ConsentService } from './app/consent/consent.service';
+import { browserStorage, readConsent, startWhenConsented } from './app/consent/consent-state';
 
-// Start Dash0 before Angular bootstraps so startup and navigation are captured.
-initDash0();
+// Dash0 starts only after the visitor accepted in the cookie banner. A stored 'granted' starts it
+// before Angular bootstraps so startup and navigation are captured; a later "Accept" starts it then.
+const onConsentChange = startWhenConsented(readConsent(browserStorage()), () => initDash0());
 
-bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
+bootstrapApplication(AppComponent, appConfig)
+  .then((appRef) => appRef.injector.get(ConsentService).subscribe(onConsentChange))
+  .catch((err) => console.error(err));

@@ -294,6 +294,10 @@ jobs:
           DASH0_VCS_REF_NAME: ${{ github.ref_name }}
           DASH0_VCS_REPOSITORY_URL: https://github.com/${{ github.repository }}
 
+      - name: Validate join page SEO output
+        working-directory: join_page
+        run: npm run seo:validate
+
       - name: Patch robots.txt for non-production
         run: bash scripts/patch-robots-for-environment.sh beta
 
@@ -328,7 +332,10 @@ jobs:
 
       - name: Deploy join page to S3
         run: |
-          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete
+          # Hashed bundles never change under the same name: cache for a year. Everything else
+          # (HTML, sitemap, robots, images without hashes) is revalidated after 5 minutes.
+          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete --exclude "*" --include "*.js" --include "*.css" --cache-control "public,max-age=31536000,immutable"
+          aws s3 sync join_page/dist/train-with-joe-join/browser "s3://${{ steps.cf-ids.outputs.join_page_bucket }}" --delete --exclude "*.js" --exclude "*.css" --cache-control "public,max-age=300"
 
       - name: Invalidate CloudFront caches
         run: |

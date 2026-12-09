@@ -1,4 +1,8 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT, Injectable, InjectionToken, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { siteConfig } from '../../site-config.generated';
+import { ConsentService } from '../consent/consent.service';
+import { startWhenConsented } from '../consent/consent-state';
 
 declare global {
   interface Window {
@@ -7,45 +11,64 @@ declare global {
   }
 }
 
+/** Build-time measurement id. Provide another value in tests. */
+export const GA_MEASUREMENT_ID = new InjectionToken<string>('GA_MEASUREMENT_ID', {
+  providedIn: 'root',
+  factory: () => siteConfig.gaMeasurementId,
+});
+
+/** Only real GA4 ids load analytics. Empty values and placeholders never do. */
+export function isUsableMeasurementId(id: string | undefined | null): id is string {
+  return !!id && /^G-[A-Z0-9]{4,20}$/.test(id);
+}
+
+/**
+ * Google Analytics 4, loaded only after the visitor grants consent and only when a real measurement id
+ * was provided at build time (GA_MEASUREMENT_ID, see scripts/generate-site-config.mjs).
+ * Before that no script is requested, no cookie is set and every track* call is a no-op.
+ */
 @Injectable({
   providedIn: 'root',
 })
 export class AnalyticsService {
   private isGoogleAnalyticsLoaded = false;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly document = inject(DOCUMENT);
+  private readonly consent = inject(ConsentService);
+  private readonly measurementId = inject(GA_MEASUREMENT_ID);
 
   constructor() {
-    this.initializeGoogleAnalytics();
+    if (!this.isBrowser || !isUsableMeasurementId(this.measurementId)) {
+      return;
+    }
+    const onConsentChange = startWhenConsented(this.consent.consent(), () => this.initializeGoogleAnalytics());
+    this.consent.subscribe(onConsentChange);
   }
 
   private initializeGoogleAnalytics(): void {
-    // Check if Google Analytics is already loaded
-    if (typeof window !== 'undefined' && window.gtag) {
-      this.isGoogleAnalyticsLoaded = true;
+    const id = this.measurementId;
+    if (!isUsableMeasurementId(id)) {
       return;
     }
 
-    // Initialize Google Analytics if not already loaded
-    if (typeof window !== 'undefined') {
-      // Create dataLayer if it doesn't exist
-      window.dataLayer = window.dataLayer || [];
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer!.push(arguments);
+    };
 
-      // Define gtag function
-      window.gtag = function () {
-        // eslint-disable-next-line prefer-rest-params
-        window.dataLayer!.push(arguments);
-      };
+    const script = this.document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    this.document.head.appendChild(script);
 
-      // Initialize with current timestamp
-      window.gtag('js', new Date());
+    window.gtag('js', new Date());
+    window.gtag('config', id, {
+      page_title: 'Competitor Comparison',
+      page_location: window.location.href,
+    });
 
-      // Configure Google Analytics (using a placeholder ID for now)
-      window.gtag('config', 'GA_MEASUREMENT_ID', {
-        page_title: 'Competitor Comparison',
-        page_location: window.location.href,
-      });
-
-      this.isGoogleAnalyticsLoaded = true;
-    }
+    this.isGoogleAnalyticsLoaded = true;
   }
 
   /**
@@ -56,7 +79,7 @@ export class AnalyticsService {
       return;
     }
 
-    window.gtag?.('config', 'GA_MEASUREMENT_ID', {
+    window.gtag?.('config', this.measurementId, {
       page_title: pageTitle || pageName,
       page_location: window.location.href,
       custom_map: {

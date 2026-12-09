@@ -1,0 +1,9 @@
+import type { ApplicationConfig } from '@angular/core';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+// Shared by the browser (src/main.ts) and the prerender build (src/main.server.ts).
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter(routes), provideClientHydration(withEventReplay())],
+};

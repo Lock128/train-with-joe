@@ -90,7 +90,7 @@ describe('CompetitorGuard', () => {
     expect(mockRouter.navigate).not.toHaveBeenCalled();
   });
 
-  it('should redirect to overview with error when invalid competitor slug is provided', async () => {
+  it('should show the not-found page when invalid competitor slug is provided', async () => {
     const mockRoute = { params: { competitor: 'invalid-competitor' } } as any;
 
     mockCompetitorDataService.getAllCompetitors.mockReturnValue([mockCompetitor]);
@@ -99,12 +99,7 @@ describe('CompetitorGuard', () => {
     const result = await guard.canActivate(mockRoute);
 
     expect(result).toBe(false);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/'], {
-      queryParams: {
-        error: 'competitor-not-found',
-        slug: 'invalid-competitor',
-      },
-    });
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/404'], { skipLocationChange: true });
   });
 
   it('should load competitor data if not already loaded', async () => {

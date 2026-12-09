@@ -2,64 +2,64 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Train with Joe — Learn Vocabulary from Photos | AI-Powered Language Learning</title>
+  <!-- Title, description, canonical, Open Graph and Twitter tags are set per route by SeoService
+       (src/app/services/seo.service.ts, data in src/app/seo/routes.seo.json) and prerendered into each page. -->
+  <title>Train with Joe: Fun Vocabulary Games and Word Lists for Kids</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  
-  <!-- Primary Meta Tags -->
-  <meta name="description" content="Train with Joe turns everyday images into vocabulary lessons. Snap a photo, get vocabulary words with translations, definitions, and example sentences instantly. Available on iOS, Android, and web.">
-  <meta name="keywords" content="vocabulary, language, learning, flashcards, AI, photo, scan, translate, words, kids, education, Train with Joe, language learning app, vocabulary builder">
+  <meta name="description" content="Help your kids learn new words every day with vocabulary games, daily challenges and word lists made from photos. Free plan on web, iOS and Android.">
   <meta name="author" content="Train with Joe">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#FF9800">
-  
-  <!-- Canonical URL -->
-  <link rel="canonical" href="https://trainwithjoe.app/">
-  
-  <!-- Open Graph meta tags -->
-  <meta property="og:title" content="Train with Joe — Learn Vocabulary from Photos">
-  <meta property="og:description" content="Turn everyday images into vocabulary lessons. AI-powered photo scanning with translations, definitions, and example sentences. Available on iOS, Android, and web.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://trainwithjoe.app/">
-  <meta property="og:site_name" content="Train with Joe">
-  <meta property="og:image" content="https://trainwithjoe.app/assets/og-image.png">
-  <meta property="og:image:width" content="1408">
-  <meta property="og:image:height" content="768">
-  <meta property="og:image:alt" content="Train with Joe - AI-powered vocabulary learning from photos">
-  <meta property="og:locale" content="en_US">
-  
-  <!-- Twitter Card meta tags -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Train with Joe — Learn Vocabulary from Photos">
-  <meta name="twitter:description" content="Turn everyday images into vocabulary lessons. AI-powered photo scanning with translations, definitions, and example sentences.">
-  <meta name="twitter:image" content="https://trainwithjoe.app/assets/og-image.png">
-  <meta name="twitter:image:alt" content="Train with Joe - AI-powered vocabulary learning from photos">
-  
-  <!-- Fonts: loaded from index.html (not a CSS @import) so they do not block rendering behind the stylesheet -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+
+  <!-- Self-hosted Nunito (variable, latin subset), see @font-face in styles.css -->
+  <link rel="preload" href="/assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
-  
-  <!-- Structured Data (JSON-LD) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <!-- Site-wide structured data. Per-route FAQPage and BreadcrumbList are added by SeoService. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Train with Joe",
-    "description": "Turn everyday images into vocabulary lessons. AI-powered photo scanning with translations, definitions, and example sentences.",
-    "url": "https://trainwithjoe.app/",
-    "applicationCategory": "EducationalApplication",
-    "operatingSystem": "iOS, Android, Web",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://trainwithjoe.app/#organization",
+        "name": "Train with Joe",
+        "url": "https://trainwithjoe.app/",
+        "logo": "https://trainwithjoe.app/assets/icon-192.png",
+        "email": "hello@trainwithjoe.app",
+        "sameAs": [
+          "https://apps.apple.com/us/app/train-with-joe/id6761463604"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://trainwithjoe.app/#website",
+        "name": "Train with Joe",
+        "url": "https://trainwithjoe.app/",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://trainwithjoe.app/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Train with Joe",
+        "description": "Vocabulary learning app for kids with interactive word games, daily challenges, rewards, progress tracking for parents and vocabulary lists made from image scans.",
+        "url": "https://trainwithjoe.app/",
+        "image": "https://trainwithjoe.app/assets/og-image.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "iOS, Android, Web",
+        "publisher": { "@id": "https://trainwithjoe.app/#organization" },
+        "offers": [
+          { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Basic", "price": "2.99", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Pro", "price": "9.99", "priceCurrency": "USD" }
+        ]
+      }
+    ]
   }
   </script>
 </head>

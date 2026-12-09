@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../services/translation.service';
+import { ConsentService } from '../consent/consent.service';
 import { environment } from '../../environments/environment';
 
 @Component({
@@ -17,6 +18,15 @@ import { environment } from '../../environments/environment';
           <button class="btn-lang-dark" (click)="i18n.toggleLanguage()">
             {{ i18n.currentLang() === 'en' ? '🇩🇪 DE' : '🇬🇧 EN' }}
           </button>
+        </nav>
+
+        <nav class="breadcrumb" [attr.aria-label]="i18n.t('breadcrumb.label')">
+          <ol>
+            <li>
+              <a routerLink="/">{{ i18n.t('breadcrumb.home') }}</a>
+            </li>
+            <li aria-current="page">{{ i18n.t('footer.deleteData') }}</li>
+          </ol>
         </nav>
 
         <article class="legal-content">
@@ -111,6 +121,10 @@ import { environment } from '../../environments/environment';
           <a routerLink="/terms">{{ i18n.t('footer.terms') }}</a>
           <span class="separator">•</span>
           <a routerLink="/impressum">{{ i18n.t('footer.impressum') }}</a>
+          <span class="separator">•</span>
+          <button type="button" class="link-button" (click)="consent.openSettings()">
+            {{ i18n.t('footer.cookieSettings') }}
+          </button>
         </footer>
       </div>
     </div>
@@ -198,7 +212,10 @@ export class DeleteDataComponent {
 
   private deletionRequestUrl = resolveDeletionRequestUrl();
 
-  constructor(public i18n: TranslationService) {}
+  constructor(
+    public i18n: TranslationService,
+    public consent: ConsentService,
+  ) {}
 
   get isConfigured(): boolean {
     return this.deletionRequestUrl.length > 0;

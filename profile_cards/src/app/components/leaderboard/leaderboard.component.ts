@@ -79,6 +79,7 @@ export class LeaderboardComponent implements OnInit {
         // Direct tag URL like /leaderboard/tags/machinelearning
         this.activeTab = 'posts-by-tag';
         this.selectedTag = tagName;
+        this.metaService.setTagLeaderboardTags(tagName);
       } else if (tab) {
         this.activeTab = this.mapUrlToTab(tab);
       }

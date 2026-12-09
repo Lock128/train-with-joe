@@ -283,6 +283,21 @@
   </div>
 </section>
 
+<!-- FAQ Section (FAQPage structured data is built from the same texts in SeoService) -->
+<section class="section faq-section" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <h2 class="section-title" id="faq-title">{{ i18n.t('faq.title') }}</h2>
+    <div class="faq-list">
+      @for (key of faqKeys; track key) {
+        <div class="faq-item">
+          <h3>{{ i18n.t('faq.' + key + '.q') }}</h3>
+          <p>{{ i18n.t('faq.' + key + '.a') }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
 <!-- CTA / Register Section -->
 <section class="section cta-section" id="register">
   <div class="container">
@@ -386,11 +401,13 @@
       <a href="https://t.co/epwzo1fZHh" target="_blank" rel="noopener noreferrer" class="footer-link" [attr.aria-label]="i18n.t('apps.android')">▶️ Google Play</a>
     </div>
     <p>&copy; {{ currentYear }} Train with Joe. {{ i18n.t('footer.rights') }}</p>
-    <div class="footer-links">
-      <a href="/privacy" class="footer-link">{{ i18n.t('footer.privacy') }}</a>
-      <a href="/terms" class="footer-link">{{ i18n.t('footer.terms') }}</a>
-      <a href="/impressum" class="footer-link">{{ i18n.t('footer.impressum') }}</a>
+    <nav class="footer-links" [attr.aria-label]="i18n.t('footer.legalNav')">
+      <a routerLink="/privacy" class="footer-link">{{ i18n.t('footer.privacy') }}</a>
+      <a routerLink="/terms" class="footer-link">{{ i18n.t('footer.terms') }}</a>
+      <a routerLink="/impressum" class="footer-link">{{ i18n.t('footer.impressum') }}</a>
+      <a routerLink="/delete-data" class="footer-link">{{ i18n.t('footer.deleteData') }}</a>
       <a href="mailto:hello&#64;trainwithjoe.app" class="footer-link">{{ i18n.t('footer.contact') }}</a>
-    </div>
+      <button type="button" class="footer-link link-button" (click)="consent.openSettings()">{{ i18n.t('footer.cookieSettings') }}</button>
+    </nav>
   </div>
 </footer>

@@ -8,6 +8,7 @@ Train with Joe helps kids learn vocabulary through fun interactive exercises and
 - **Backend**: AWS CDK infrastructure with Cognito, DynamoDB, AppSync GraphQL API, Lambda, Bedrock AI, and CloudFront
 - **Frontend**: Flutter cross-platform app (web, iOS, Android) with Amplify integration
 - **Landing Pages**: Angular 20+ standalone pages for marketing and user profiles
+- **SEO**: see [documentation/SEO.md](documentation/SEO.md) for rendering, metadata, validation and CloudFront setup of the public sites
 
 ## Project Structure
 

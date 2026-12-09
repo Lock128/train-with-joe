@@ -35,14 +35,9 @@ export class CompetitorGuard implements CanActivate {
       const competitor = this.competitorDataService.getCompetitorBySlug(competitorSlug);
 
       if (!competitor) {
-        // Invalid competitor slug, redirect to overview with error message
+        // Unknown slug: show the not-found page (noindex) and keep the requested URL in the address bar.
         console.warn(`Invalid competitor slug: ${competitorSlug}`);
-        this.router.navigate(['/'], {
-          queryParams: {
-            error: 'competitor-not-found',
-            slug: competitorSlug,
-          },
-        });
+        this.router.navigate(['/404'], { skipLocationChange: true });
         return false;
       }
 

@@ -1,0 +1,53 @@
+# Train with Joe comparison pages: noindex is decided (SEO_INDEXABLE is false in src/app/seo/seo.config.ts).
+# Do not Disallow these pages: crawlers must fetch them to see the noindex robots meta tag. No sitemap is published.
+# Search and answer bots are allowed, model training crawlers are blocked.
+# When indexing is enabled, scripts/generate-sitemap.mjs appends the Sitemap line at build time.
+User-agent: *
+Allow: /
+
+# Search and answer engines: allowed
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+# Model training crawlers: opted out
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /

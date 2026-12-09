@@ -3,7 +3,19 @@ import { RemovalPolicy } from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
 import { BlockPublicAccess, Bucket } from 'aws-cdk-lib/aws-s3';
 import { S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
-import { Distribution, ViewerProtocolPolicy, CachePolicy } from 'aws-cdk-lib/aws-cloudfront';
+import {
+  Distribution,
+  ViewerProtocolPolicy,
+  CachePolicy,
+  Function as CloudFrontFunction,
+  FunctionCode,
+  FunctionEventType,
+  FunctionRuntime,
+  HeadersFrameOption,
+  HeadersReferrerPolicy,
+  ResponseHeadersPolicy,
+} from 'aws-cdk-lib/aws-cloudfront';
+import { buildViewerRequestCode } from './viewer-request-function';
 import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import type { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
 
@@ -64,6 +76,7 @@ export class DistributionStack extends cdk.Stack {
       this.frontendBucket,
       certificate,
       frontendDomain,
+      { kind: 'app' },
     );
 
     // Join page distribution (Angular landing page)
@@ -73,6 +86,7 @@ export class DistributionStack extends cdk.Stack {
       this.joinPageBucket,
       certificate,
       joinPageDomain,
+      { kind: 'public', canonicalHost: certificate ? joinPageDomain : undefined },
     );
 
     // Outputs
@@ -108,7 +122,53 @@ export class DistributionStack extends cdk.Stack {
     bucket: Bucket,
     certificate: ICertificate | undefined,
     domainName: string,
+    mode: { kind: 'app' } | { kind: 'public'; canonicalHost: string | undefined },
   ): Distribution {
+    if (mode.kind === 'app') {
+      // Flutter app: private SPA. Keep the SPA fallback, keep it out of search indexes.
+      return new Distribution(this, id, {
+        comment,
+        ...(certificate ? { domainNames: [domainName], certificate } : {}),
+        defaultBehavior: {
+          origin: S3BucketOrigin.withOriginAccessControl(bucket),
+          viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          cachePolicy: CachePolicy.CACHING_OPTIMIZED,
+          responseHeadersPolicy: new ResponseHeadersPolicy(this, `${id}HeadersPolicy`, {
+            customHeadersBehavior: {
+              customHeaders: [{ header: 'X-Robots-Tag', value: 'noindex, nofollow', override: true }],
+            },
+          }),
+        },
+        defaultRootObject: 'index.html',
+        errorResponses: [404, 403].map((httpStatus) => ({
+          httpStatus,
+          responseHttpStatus: 200,
+          responsePagePath: '/index.html',
+        })),
+      });
+    }
+
+    // Public prerendered site: real 404 status with a static noindex page, canonical host and paths,
+    // /<path> -> /<path>/index.html (S3 has no directory index), security headers.
+    const viewerRequest = new CloudFrontFunction(this, `${id}ViewerRequestFunction`, {
+      runtime: FunctionRuntime.JS_2_0,
+      code: FunctionCode.fromInline(
+        buildViewerRequestCode({ canonicalHost: mode.canonicalHost, rewriteToIndex: true }),
+      ),
+      comment: `${comment}: canonical host and path, directory index`,
+    });
+    const headers = new ResponseHeadersPolicy(this, `${id}HeadersPolicy`, {
+      securityHeadersBehavior: {
+        strictTransportSecurity: {
+          accessControlMaxAge: cdk.Duration.days(365),
+          includeSubdomains: false,
+          override: true,
+        },
+        contentTypeOptions: { override: true },
+        frameOptions: { frameOption: HeadersFrameOption.DENY, override: true },
+        referrerPolicy: { referrerPolicy: HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN, override: true },
+      },
+    });
     return new Distribution(this, id, {
       comment,
       ...(certificate ? { domainNames: [domainName], certificate } : {}),
@@ -116,20 +176,16 @@ export class DistributionStack extends cdk.Stack {
         origin: S3BucketOrigin.withOriginAccessControl(bucket),
         viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: CachePolicy.CACHING_OPTIMIZED,
+        compress: true,
+        responseHeadersPolicy: headers,
+        functionAssociations: [{ function: viewerRequest, eventType: FunctionEventType.VIEWER_REQUEST }],
       },
       defaultRootObject: 'index.html',
-      errorResponses: [
-        {
-          httpStatus: 404,
-          responseHttpStatus: 200,
-          responsePagePath: '/index.html',
-        },
-        {
-          httpStatus: 403,
-          responseHttpStatus: 200,
-          responsePagePath: '/index.html',
-        },
-      ],
+      errorResponses: [403, 404].map((httpStatus) => ({
+        httpStatus,
+        responseHttpStatus: 404,
+        responsePagePath: '/404.html',
+      })),
     });
   }
 }

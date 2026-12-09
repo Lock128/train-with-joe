@@ -18,7 +18,9 @@
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "assets": [
-              "src/assets"
+              "src/assets",
+              { "glob": "robots.txt", "input": "src", "output": "/" },
+              { "glob": "llms.txt", "input": "src", "output": "/" }
             ],
             "styles": ["src/styles.css"]
           },

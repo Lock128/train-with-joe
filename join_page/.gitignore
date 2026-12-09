@@ -43,3 +43,4 @@ Thumbs.db
 
 # Generated Dash0 web SDK config (scripts/generate-dash0-config.mjs)
 /src/dash0-config.generated.ts
+/src/site-config.generated.ts

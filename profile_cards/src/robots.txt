@@ -1,0 +1,53 @@
+# Train with Joe profile cards: search and answer bots may crawl, model training crawlers are blocked.
+# User profile cards and tag pages stay crawlable but carry a noindex robots meta tag (see src/app/services/seo.service.ts).
+User-agent: *
+Allow: /
+
+# Search and answer engines: allowed
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+# Model training crawlers: opted out
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+Sitemap: https://cards.trainwithjoe.com/sitemap.xml

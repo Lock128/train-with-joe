@@ -1,0 +1,8 @@
+# Train with Joe: comparisons
+
+> Side-by-side comparisons of Train with Joe with other tools: a feature matrix, pricing tiers, strengths and areas for improvement. The comparison data is maintained in a single configuration file and is currently example data.
+
+## Main pages
+
+- [Comparison overview](https://trainwithjoe.app/compare): feature matrix and pricing for all compared tools
+- [Train with Joe home](https://trainwithjoe.app/): the vocabulary learning app for kids and families
