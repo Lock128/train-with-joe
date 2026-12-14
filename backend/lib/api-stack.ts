@@ -161,7 +161,7 @@ export class APIStack extends cdk.Stack {
 
     // Create deleteUser Lambda function (account deletion — Guideline 5.1.1(v))
     const deleteUserFunction = new NodejsFunction(this, 'DeleteUserFunction', {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       memorySize: 256,
       timeout: cdk.Duration.minutes(2),
       entry: path.join(__dirname, '../src/gql-lambda-functions/Mutation.deleteUser.ts'),
@@ -204,7 +204,7 @@ export class APIStack extends cdk.Stack {
 
     // Create Lambda functions for resolvers
     const lambdaProps = {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
       bundling: {
@@ -265,7 +265,7 @@ export class APIStack extends cdk.Stack {
 
     // Create vocabulary Lambda functions
     const vocabularyLambdaProps = {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       memorySize: 256,
       timeout: cdk.Duration.seconds(60),
       bundling: {
@@ -551,7 +551,7 @@ export class APIStack extends cdk.Stack {
 
     // Create getAppInfo Lambda function
     const getAppInfoFunction = new NodejsFunction(this, 'GetAppInfoFunction', {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       memorySize: 128,
       timeout: cdk.Duration.seconds(5),
       entry: path.join(__dirname, '../src/gql-lambda-functions/Query.getAppInfo.ts'),
@@ -576,7 +576,7 @@ export class APIStack extends cdk.Stack {
 
     // Create training Lambda functions
     const trainingLambdaProps = {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
       bundling: {
@@ -912,7 +912,7 @@ export class APIStack extends cdk.Stack {
 
     // Create pricing Lambda functions
     const pricingLambdaProps = {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
       bundling: {

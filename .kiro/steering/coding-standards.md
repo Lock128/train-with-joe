@@ -26,7 +26,7 @@ inclusion: auto
 - Services contain business logic and orchestrate repository calls
 - AppSync JS resolvers in `src/gql-functions/` are compiled to `lib/gql-functions/` via esbuild
 - Lambda resolvers in `src/gql-lambda-functions/` handle complex operations (payments, AI, etc.)
-- All Lambda functions use Node.js 20 runtime
+- All Lambda functions use Node.js 24 runtime
 
 ## Angular Pages
 

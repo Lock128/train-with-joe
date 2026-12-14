@@ -27,7 +27,7 @@ Train with Joe is a vocabulary training app for kids, built with a serverless AW
 ## Tech Stack
 
 - TypeScript 5.9+, Node.js 18+
-- AWS CDK 2.x, AppSync, Lambda (Node.js 20), DynamoDB, Cognito, Bedrock, CloudFront
+- AWS CDK 2.x, AppSync, Lambda (Node.js 24), DynamoDB, Cognito, Bedrock, CloudFront
 - Stripe for web payments, Apple App Store and Google Play Store for mobile
 - Vitest + fast-check for backend testing
 - ESLint v10+ flat config, Prettier, Husky pre-commit hooks

@@ -149,7 +149,7 @@ describe('APIStack CDK Integration Tests', () => {
 
   test('should create vocabulary analysis Lambda functions with Bedrock permissions', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
-      Runtime: 'nodejs20.x',
+      Runtime: 'nodejs24.x',
       MemorySize: 256,
       Timeout: 30,
     });
