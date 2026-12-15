@@ -2,40 +2,68 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Train with Joe Profile Cards - View Your Learning Stats</title>
+  <title>Most Active Users Leaderboard | Train with Joe</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="View user statistics and achievements on Train with Joe. Track vocabulary progress, streaks, and learning milestones.">
+  <meta name="description" content="See who is most active on Train with Joe. Rankings by unique posts, total posts across networks, AI usage, practice streaks, likes and impressions.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  
-  <!-- SEO meta tags -->
-  <meta name="keywords" content="Train with Joe, vocabulary training, statistics, profile, leaderboard, AI-powered">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cards.trainwithjoe.com/leaderboard">
   <meta name="author" content="Train with Joe">
-  
-  <!-- Open Graph meta tags (will be dynamically updated) -->
-  <meta property="og:type" content="profile">
+
+  <!-- Open Graph tags. The app updates them per page at runtime (src/app/services/seo.service.ts). -->
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="Train with Joe">
-  <meta property="og:title" content="Train with Joe Profile Cards - Learning Statistics">
-  <meta property="og:description" content="View detailed vocabulary training statistics and achievements. Track words learned, practice streaks, and learning milestones.">
-  <meta property="og:url" content="https://cards.trainwithjoe.com/">
-  <meta property="og:image" content="https://cards.trainwithjoe.com/assets/images/og-profile.png">
+  <meta property="og:title" content="Most Active Users Leaderboard | Train with Joe">
+  <meta property="og:description" content="See who is most active on Train with Joe. Rankings by unique posts, total posts across networks, AI usage, practice streaks, likes and impressions.">
+  <meta property="og:url" content="https://cards.trainwithjoe.com/leaderboard">
+  <meta property="og:image" content="https://cards.trainwithjoe.com/assets/images/og-leaderboard.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Train with Joe profile cards and leaderboard">
   <meta property="og:locale" content="en_US">
-  
-  <!-- Twitter Card meta tags -->
+
+  <!-- Twitter Card tags -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@trainwithjoe">
   <meta name="twitter:creator" content="@trainwithjoe">
-  <meta name="twitter:title" content="Train with Joe Profile Cards - Learning Statistics">
-  <meta name="twitter:description" content="View detailed vocabulary training statistics and achievements across multiple platforms">
-  <meta name="twitter:image" content="https://cards.trainwithjoe.com/assets/images/og-profile.png">
-  
-  <!-- Additional meta tags -->
+  <meta name="twitter:title" content="Most Active Users Leaderboard | Train with Joe">
+  <meta name="twitter:description" content="See who is most active on Train with Joe. Rankings by unique posts, total posts across networks, AI usage, practice streaks, likes and impressions.">
+  <meta name="twitter:image" content="https://cards.trainwithjoe.com/assets/images/og-leaderboard.png">
+  <meta name="twitter:image:alt" content="Train with Joe profile cards and leaderboard">
+
   <meta name="theme-color" content="#FF9800">
-  <link rel="canonical" href="https://cards.trainwithjoe.com/">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://trainwithjoe.app/#organization",
+        "name": "Train with Joe",
+        "url": "https://trainwithjoe.app"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://cards.trainwithjoe.com/#website",
+        "name": "Train with Joe Profile Cards",
+        "url": "https://cards.trainwithjoe.com/leaderboard",
+        "publisher": { "@id": "https://trainwithjoe.app/#organization" }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <app-root></app-root>
+  <noscript>
+    <h1>Most Active Users Leaderboard | Train with Joe</h1>
+    <p>
+      The Train with Joe leaderboard ranks the most active users by unique posts, total posts across networks, AI
+      usage, practice streaks, likes and impressions. Enable JavaScript to see the live rankings and user profile cards.
+    </p>
+    <p><a href="https://trainwithjoe.com/">Visit Train with Joe</a></p>
+  </noscript>
 </body>
 </html>

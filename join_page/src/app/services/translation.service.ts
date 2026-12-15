@@ -1,10 +1,18 @@
-import { Injectable, signal } from '@angular/core';
+import { DOCUMENT, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export type Language = 'en' | 'de';
 
+/**
+ * EN/DE texts. Prerendered HTML is always English. The German version is a client-side toggle
+ * (restorePreferredLanguage runs after hydration), so there are no separate German URLs and no hreflang.
+ */
 @Injectable({ providedIn: 'root' })
 export class TranslationService {
-  private lang = signal<Language>(this.getInitialLanguage());
+  private readonly document = inject(DOCUMENT);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  // Start in English everywhere so the first client render matches the prerendered HTML during hydration.
+  private lang = signal<Language>('en');
 
   currentLang = this.lang.asReadonly();
 
@@ -284,6 +292,68 @@ export class TranslationService {
     'footer.impressum': { en: 'Impressum', de: 'Impressum' },
     'footer.contact': { en: 'Contact', de: 'Kontakt' },
     'footer.backToHome': { en: '← Back to Home', de: '← Zurück zur Startseite' },
+    'footer.deleteData': { en: 'Delete my data', de: 'Meine Daten löschen' },
+    'footer.cookieSettings': { en: 'Cookie settings', de: 'Cookie-Einstellungen' },
+    'footer.legalNav': { en: 'Legal and privacy', de: 'Rechtliches und Datenschutz' },
+
+    // Breadcrumbs
+    'breadcrumb.label': { en: 'Breadcrumb', de: 'Brotkrumennavigation' },
+    'breadcrumb.home': { en: 'Home', de: 'Startseite' },
+
+    // FAQ (the English answers are also published as FAQPage structured data on /)
+    'faq.title': { en: 'Frequently Asked Questions', de: 'Häufige Fragen' },
+    'faq.free.q': { en: 'Is Train with Joe free?', de: 'Ist Train with Joe kostenlos?' },
+    'faq.free.a': {
+      en: 'Yes. The Free plan is free forever and includes 5 image scans and 5 vocabulary lists, with no credit card required. Paid plans start at $2.99 per month and you can cancel anytime.',
+      de: 'Ja. Der kostenlose Plan ist für immer kostenlos und enthält 5 Bild-Scans und 5 Vokabellisten, ohne Kreditkarte. Bezahlte Pläne beginnen bei 2,99 € pro Monat und sind jederzeit kündbar.',
+    },
+    'faq.devices.q': {
+      en: 'Which devices does Train with Joe work on?',
+      de: 'Auf welchen Geräten funktioniert Train with Joe?',
+    },
+    'faq.devices.a': {
+      en: 'Train with Joe works in the web browser, on iPhone and iPad, and on Android phones and tablets. Progress syncs across devices.',
+      de: 'Train with Joe funktioniert im Webbrowser, auf iPhone und iPad sowie auf Android-Handys und -Tablets. Der Fortschritt wird über alle Geräte synchronisiert.',
+    },
+    'faq.how.q': {
+      en: 'How do kids learn vocabulary with Train with Joe?',
+      de: 'Wie lernen Kinder mit Train with Joe Vokabeln?',
+    },
+    'faq.how.a': {
+      en: "Kids play interactive word games, take daily challenges and earn badges, stars and rewards. Learning adapts to each child's level and pace.",
+      de: 'Kinder spielen interaktive Wortspiele, meistern tägliche Herausforderungen und verdienen Abzeichen, Sterne und Belohnungen. Das Lernen passt sich an Niveau und Tempo jedes Kindes an.',
+    },
+    'faq.parents.q': {
+      en: "Can parents follow their child's progress?",
+      de: 'Können Eltern den Fortschritt ihres Kindes verfolgen?',
+    },
+    'faq.parents.a': {
+      en: 'Yes. Parents get a dedicated parent dashboard, weekly progress reports and screen time controls.',
+      de: 'Ja. Eltern erhalten ein eigenes Eltern-Dashboard, wöchentliche Fortschrittsberichte und eine Bildschirmzeit-Kontrolle.',
+    },
+    'faq.safe.q': { en: 'Is Train with Joe safe for kids?', de: 'Ist Train with Joe sicher für Kinder?' },
+    'faq.safe.a': {
+      en: 'Yes. Train with Joe is a child-safe environment with no ads, no social features and full parental controls.',
+      de: 'Ja. Train with Joe ist eine kindersichere Umgebung ohne Werbung, ohne soziale Funktionen und mit voller Elternkontrolle.',
+    },
+
+    // Not found page
+    'notFound.title': { en: 'Page not found', de: 'Seite nicht gefunden' },
+    'notFound.text': {
+      en: 'The page you are looking for does not exist or has moved.',
+      de: 'Die gesuchte Seite existiert nicht oder wurde verschoben.',
+    },
+    'notFound.home': { en: 'Go to the Train with Joe home page', de: 'Zur Startseite von Train with Joe' },
+
+    // Cookie consent banner
+    'consent.title': { en: 'Cookies and analytics', de: 'Cookies und Analyse' },
+    'consent.text': {
+      en: 'With your consent we use Dash0 to measure errors and loading times on this website. Nothing is sent before you accept. You can change your choice anytime via "Cookie settings" at the bottom of the page.',
+      de: 'Mit deiner Einwilligung nutzen wir Dash0, um Fehler und Ladezeiten dieser Website zu messen. Vor deiner Zustimmung wird nichts gesendet. Du kannst deine Wahl jederzeit über „Cookie-Einstellungen“ unten auf der Seite ändern.',
+    },
+    'consent.privacyLink': { en: 'Read the Privacy Policy', de: 'Zur Datenschutzerklärung' },
+    'consent.accept': { en: 'Accept', de: 'Akzeptieren' },
+    'consent.reject': { en: 'Reject', de: 'Ablehnen' },
   };
 
   t(key: string): string {
@@ -291,20 +361,46 @@ export class TranslationService {
     return entry ? entry[this.lang()] : key;
   }
 
+  /** Text in a fixed language, independent of the toggle (used for English structured data). */
+  translate(key: string, lang: Language): string {
+    const entry = this.translations[key];
+    return entry ? entry[lang] : key;
+  }
+
   setLanguage(lang: Language) {
     this.lang.set(lang);
-    localStorage.setItem('twj-lang', lang);
-    document.documentElement.lang = lang;
+    this.document.documentElement.lang = lang;
+    if (!this.isBrowser) return;
+    try {
+      localStorage.setItem('twj-lang', lang);
+    } catch {
+      // Storage blocked: the choice lasts for this page view only.
+    }
+  }
+
+  /** Switches to the stored or browser language. Call once after hydration, in the browser only. */
+  restorePreferredLanguage() {
+    if (!this.isBrowser) return;
+    const preferred = this.getPreferredLanguage();
+    if (preferred !== this.lang()) {
+      this.lang.set(preferred);
+      this.document.documentElement.lang = preferred;
+    }
   }
 
   toggleLanguage() {
     this.setLanguage(this.lang() === 'en' ? 'de' : 'en');
   }
 
-  private getInitialLanguage(): Language {
-    const stored = localStorage.getItem('twj-lang');
+  private getPreferredLanguage(): Language {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem('twj-lang');
+    } catch {
+      stored = null;
+    }
     if (stored === 'en' || stored === 'de') return stored;
-    const browserLang = navigator.language.substring(0, 2);
+    const browserLang = (navigator.language ?? '').substring(0, 2);
     return browserLang === 'de' ? 'de' : 'en';
   }
 }

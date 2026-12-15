@@ -1,0 +1,11 @@
+# Train with Joe: Profile Cards
+
+> Public leaderboard and profile cards for Train with Joe, a vocabulary learning app for kids and families. The leaderboard ranks the most active users by unique posts, total posts across networks, AI usage, practice streaks, likes and impressions.
+
+## Main pages
+
+- [Leaderboard](https://cards.trainwithjoe.com/leaderboard): most active users and rankings by category
+
+## Related
+
+- [Train with Joe](https://trainwithjoe.app/): the vocabulary learning app

@@ -1,0 +1,68 @@
+{
+  "siteUrl": "https://trainwithjoe.app",
+  "siteName": "Train with Joe",
+  "locale": "en_US",
+  "image": {
+    "url": "https://trainwithjoe.app/assets/og-image.png",
+    "width": 1200,
+    "height": 655,
+    "alt": "Train with Joe logo: a camera character turning photos into vocabulary words"
+  },
+  "routes": [
+    {
+      "path": "/",
+      "title": "Train with Joe: Fun Vocabulary Games and Word Lists for Kids",
+      "description": "Help your kids learn new words every day with vocabulary games, daily challenges and word lists made from photos. Free plan on web, iOS and Android.",
+      "indexable": true,
+      "changefreq": "weekly",
+      "priority": 1.0,
+      "sources": ["src/app/pages/home.component.html", "src/app/services/translation.service.ts"]
+    },
+    {
+      "path": "/privacy",
+      "title": "Privacy Policy | Train with Joe",
+      "description": "How Train with Joe collects, uses and protects your data, including account details, learning progress, AI image analysis and consent-based telemetry.",
+      "indexable": true,
+      "changefreq": "monthly",
+      "priority": 0.3,
+      "breadcrumb": "Privacy Policy",
+      "sources": ["src/app/pages/privacy.component.ts"]
+    },
+    {
+      "path": "/terms",
+      "title": "Terms of Service | Train with Joe",
+      "description": "The terms for using Train with Joe, the vocabulary learning app for kids and families: accounts, subscriptions, acceptable use, AI content and liability.",
+      "indexable": true,
+      "changefreq": "monthly",
+      "priority": 0.3,
+      "breadcrumb": "Terms of Service",
+      "sources": ["src/app/pages/terms.component.ts"]
+    },
+    {
+      "path": "/impressum",
+      "title": "Impressum (Legal Notice) | Train with Joe",
+      "description": "Legal notice (Impressum) for Train with Joe under German law: the name, postal address, phone number and email of the person responsible for this site.",
+      "indexable": true,
+      "changefreq": "yearly",
+      "priority": 0.2,
+      "breadcrumb": "Impressum",
+      "sources": ["src/app/pages/impressum.component.ts"]
+    },
+    {
+      "path": "/delete-data",
+      "title": "Delete Your Account and Data | Train with Joe",
+      "description": "Request deletion of your Train with Joe account, vocabulary lists, learning progress and profile data. We remove your personal data within 30 days.",
+      "indexable": false,
+      "breadcrumb": "Delete my data",
+      "sources": ["src/app/pages/delete-data.component.ts"]
+    },
+    {
+      "path": "/404",
+      "title": "Page Not Found | Train with Joe",
+      "description": "The page you are looking for does not exist or has moved. Go back to the Train with Joe home page to discover fun vocabulary games for kids and parents.",
+      "indexable": false,
+      "notFound": true,
+      "sources": ["src/app/pages/not-found.component.ts"]
+    }
+  ]
+}

@@ -15,7 +15,7 @@
   <!-- Main Content -->
   <div *ngIf="!loading && !error && competitor">
     <!-- Breadcrumb Navigation -->
-    <nav class="breadcrumb">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
       <a routerLink="/" class="breadcrumb-link">
         <span class="breadcrumb-icon">←</span>
         <span>All Comparisons</span>
@@ -36,7 +36,7 @@
     <header class="competitor-header">
       <div class="header-content">
         <div class="competitor-info">
-          <img *ngIf="competitor.logo" [src]="competitor.logo" [alt]="competitor.name + ' logo'" class="competitor-logo">
+          <img *ngIf="competitor.logo" [src]="competitor.logo" [alt]="competitor.name + ' logo'" class="competitor-logo" width="80" height="80">
           <div class="competitor-text">
             <h1>Your Product vs {{ competitor.name }}</h1>
             <p class="competitor-tagline">{{ competitor.tagline }}</p>

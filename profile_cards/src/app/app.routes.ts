@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 import { ProfileCardComponent } from './components/profile-card/profile-card.component';
 import { LeaderboardComponent } from './components/leaderboard/leaderboard.component';
+import { NotFoundComponent } from './components/not-found/not-found.component';
 
 export const routes: Routes = [
   // Leaderboard routes with optional tab parameter
@@ -14,6 +15,6 @@ export const routes: Routes = [
   // Default route redirects to leaderboard
   { path: '', redirectTo: '/leaderboard', pathMatch: 'full' },
 
-  // 404 - redirect to leaderboard
-  { path: '**', redirectTo: '/leaderboard' },
+  // Unknown paths (more than one segment) show a client-side not-found page with noindex.
+  { path: '**', component: NotFoundComponent },
 ];

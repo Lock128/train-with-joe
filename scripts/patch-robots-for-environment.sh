@@ -5,13 +5,14 @@
 # Usage: ./scripts/patch-robots-for-environment.sh <namespace>
 #
 # Must be run AFTER the build step, before S3 sync.
+# FRONTEND_BUILD_DIR and JOIN_PAGE_BUILD_DIR override the build directories (used by the tests).
 
 set -euo pipefail
 
 NAMESPACE="${1:?Usage: patch-robots-for-environment.sh <namespace>}"
 
-FRONTEND_BUILD="frontend/src/build/web"
-JOIN_PAGE_BUILD="join_page/dist/train-with-joe-join/browser"
+FRONTEND_BUILD="${FRONTEND_BUILD_DIR:-frontend/src/build/web}"
+JOIN_PAGE_BUILD="${JOIN_PAGE_BUILD_DIR:-join_page/dist/train-with-joe-join/browser}"
 
 if [ "${NAMESPACE}" = "production" ]; then
   echo "✅ Production environment — keeping robots.txt as-is (indexing allowed)"
@@ -34,27 +35,33 @@ for BUILD_DIR in "${FRONTEND_BUILD}" "${JOIN_PAGE_BUILD}"; do
   fi
 done
 
-# --- Remove sitemap.xml (no point exposing it for non-production) ---
+# --- Remove sitemap.xml and llms.txt (no point exposing them for non-production) ---
 for BUILD_DIR in "${FRONTEND_BUILD}" "${JOIN_PAGE_BUILD}"; do
-  SITEMAP_FILE="${BUILD_DIR}/sitemap.xml"
-  if [ -f "${SITEMAP_FILE}" ]; then
-    rm -f "${SITEMAP_FILE}"
-    echo "  ✅ Removed ${SITEMAP_FILE}"
-  fi
+  for EXTRA_FILE in sitemap.xml llms.txt; do
+    TARGET_FILE="${BUILD_DIR}/${EXTRA_FILE}"
+    if [ -f "${TARGET_FILE}" ]; then
+      rm -f "${TARGET_FILE}"
+      echo "  ✅ Removed ${TARGET_FILE}"
+    fi
+  done
 done
 
-# --- Patch <meta name="robots"> in index.html ---
+# --- Patch <meta name="robots"> in every prerendered HTML file ---
+# Prerendering writes one file per route (index.html, privacy/index.html, ...), so the
+# root index.html alone is not enough. Matches "index, follow" and "index,follow".
+PATCHED_COUNT=0
 for BUILD_DIR in "${FRONTEND_BUILD}" "${JOIN_PAGE_BUILD}"; do
-  INDEX_FILE="${BUILD_DIR}/index.html"
-  if [ -f "${INDEX_FILE}" ]; then
-    sed -i.bak \
-      -e 's|<meta name="robots" content="index, follow">|<meta name="robots" content="noindex, nofollow">|g' \
-      "${INDEX_FILE}"
-    rm -f "${INDEX_FILE}.bak"
-    echo "  ✅ Patched meta robots in ${INDEX_FILE}"
-  else
-    echo "  ⚠️  index.html not found: ${INDEX_FILE}"
+  if [ ! -d "${BUILD_DIR}" ]; then
+    continue
   fi
+  while IFS= read -r -d '' HTML_FILE; do
+    sed -i.bak -E \
+      -e 's#<meta name="robots" content="index, ?follow">#<meta name="robots" content="noindex, nofollow">#g' \
+      "${HTML_FILE}"
+    rm -f "${HTML_FILE}.bak"
+    PATCHED_COUNT=$((PATCHED_COUNT + 1))
+  done < <(find "${BUILD_DIR}" -type f -name '*.html' -print0)
 done
+echo "  ✅ Checked meta robots in ${PATCHED_COUNT} HTML files"
 
 echo "✅ Non-production SEO blocking applied for namespace=${NAMESPACE}"

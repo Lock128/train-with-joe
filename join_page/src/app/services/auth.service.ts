@@ -16,13 +16,15 @@ export interface AuthTokens {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private client: CognitoIdentityProviderClient;
+  private clientInstance?: CognitoIdentityProviderClient;
   private clientId = environment.cognito.userPoolClientId;
 
-  constructor() {
-    this.client = new CognitoIdentityProviderClient({
+  // Created on first use, so prerendering the home page never builds an AWS SDK client.
+  private get client(): CognitoIdentityProviderClient {
+    this.clientInstance ??= new CognitoIdentityProviderClient({
       region: environment.cognito.region,
     });
+    return this.clientInstance;
   }
 
   async signUp(email: string, password: string): Promise<boolean> {

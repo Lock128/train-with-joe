@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../services/translation.service';
+import { ConsentService } from '../consent/consent.service';
 
 @Component({
   selector: 'app-privacy',
@@ -15,6 +16,15 @@ import { TranslationService } from '../services/translation.service';
           <button class="btn-lang-dark" (click)="i18n.toggleLanguage()">
             {{ i18n.currentLang() === 'en' ? '🇩🇪 DE' : '🇬🇧 EN' }}
           </button>
+        </nav>
+
+        <nav class="breadcrumb" [attr.aria-label]="i18n.t('breadcrumb.label')">
+          <ol>
+            <li>
+              <a routerLink="/">{{ i18n.t('breadcrumb.home') }}</a>
+            </li>
+            <li aria-current="page">{{ i18n.t('footer.privacy') }}</li>
+          </ol>
         </nav>
 
         <article class="legal-content" *ngIf="i18n.currentLang() === 'en'">
@@ -59,6 +69,17 @@ import { TranslationService } from '../services/translation.service';
               any other way. Dash0 anonymizes IP addresses and stores only an approximate, city-level location. Session
               replay (recording of your screen) and profiling are turned off. We do not use this data for advertising,
               we do not sell it, and we do not share it for advertising or behavioral advertising.
+            </p>
+            <h3>Telemetry on This Website and Your Consent</h3>
+            <p>
+              On this website (trainwithjoe.app) we use Dash0 only with your consent. Until you click "Accept" in the
+              cookie banner, the Dash0 script is not started and no telemetry is sent. If you accept, we measure page
+              loads, loading times and errors on this website as described above. Your choice is stored in your
+              browser's local storage under the key "twj_consent" (and your language under "twj-lang"). Only after you
+              accept, Dash0 may store a session identifier in your browser. You can withdraw or change your consent at
+              any time with the "Cookie settings" link at the bottom of every page. After you withdraw, the page reloads
+              and Dash0 is no longer started. Withdrawing does not affect data that was sent before. Visits from
+              automated tools such as search engine crawlers are not recorded.
             </p>
           </section>
 
@@ -199,6 +220,18 @@ import { TranslationService } from '../services/translation.service';
               diese Daten nicht für Werbung, verkaufen sie nicht und geben sie nicht für Werbezwecke oder
               verhaltensbasierte Werbung weiter.
             </p>
+            <h3>Telemetrie auf dieser Website und Ihre Einwilligung</h3>
+            <p>
+              Auf dieser Website (trainwithjoe.app) nutzen wir Dash0 nur mit Ihrer Einwilligung. Solange Sie im
+              Cookie-Banner nicht auf „Akzeptieren“ klicken, wird das Dash0-Skript nicht gestartet und es wird keine
+              Telemetrie gesendet. Wenn Sie zustimmen, messen wir Seitenaufrufe, Ladezeiten und Fehler auf dieser
+              Website wie oben beschrieben. Ihre Wahl wird im lokalen Speicher Ihres Browsers unter dem Schlüssel
+              „twj_consent“ gespeichert (Ihre Sprache unter „twj-lang“). Erst nach Ihrer Zustimmung kann Dash0 eine
+              Sitzungskennung in Ihrem Browser speichern. Sie können Ihre Einwilligung jederzeit über den Link
+              „Cookie-Einstellungen“ unten auf jeder Seite widerrufen oder ändern. Nach dem Widerruf wird die Seite neu
+              geladen und Dash0 nicht mehr gestartet. Der Widerruf berührt nicht die Daten, die vorher gesendet wurden.
+              Besuche automatisierter Programme wie Suchmaschinen-Crawler werden nicht erfasst.
+            </p>
           </section>
 
           <section>
@@ -299,6 +332,12 @@ import { TranslationService } from '../services/translation.service';
           <a routerLink="/terms">{{ i18n.t('footer.terms') }}</a>
           <span class="separator">•</span>
           <a routerLink="/impressum">{{ i18n.t('footer.impressum') }}</a>
+          <span class="separator">•</span>
+          <a routerLink="/delete-data">{{ i18n.t('footer.deleteData') }}</a>
+          <span class="separator">•</span>
+          <button type="button" class="link-button" (click)="consent.openSettings()">
+            {{ i18n.t('footer.cookieSettings') }}
+          </button>
         </footer>
       </div>
     </div>
@@ -309,5 +348,8 @@ export class PrivacyComponent {
   currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   currentDateDe = new Date().toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
 
-  constructor(public i18n: TranslationService) {}
+  constructor(
+    public i18n: TranslationService,
+    public consent: ConsentService,
+  ) {}
 }

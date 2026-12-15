@@ -157,6 +157,7 @@ export class ComparisonOverviewComponent implements OnInit, OnDestroy {
       this.filteredCompetitors = [...this.competitors];
       this.yourProductData = this.competitorDataService.getYourProductData();
       this.applyFilters();
+      this.ogMetaService.updateComparisonOverviewMeta(this.competitors);
     } catch (error) {
       this.error = error instanceof Error ? error.message : 'Failed to load comparison data';
     } finally {

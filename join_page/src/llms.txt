@@ -1,0 +1,18 @@
+# Train with Joe
+
+> Train with Joe is a vocabulary learning app for kids and families. Kids learn new words with interactive word games, daily challenges, rewards and vocabulary lists, including lists made from image scans. Parents follow progress in a parent dashboard. It runs in the web browser, on iPhone and iPad, and on Android. A free plan is available.
+
+## Main pages
+
+- [Home](https://trainwithjoe.app/): features, pricing (Free, Basic and Pro plans), FAQ and sign-up
+- [Privacy Policy](https://trainwithjoe.app/privacy): what data is collected and how it is used
+- [Terms of Service](https://trainwithjoe.app/terms): terms for using the app and subscriptions
+
+## Apps
+
+- [Train with Joe on the App Store](https://apps.apple.com/us/app/train-with-joe/id6761463604): iPhone and iPad app
+- [Train with Joe on Google Play](https://t.co/epwzo1fZHh): Android app
+
+## Optional
+
+- [Impressum](https://trainwithjoe.app/impressum): legal notice

@@ -1063,6 +1063,10 @@ export class CompetitorDataService {
    * Cache competitor data for offline access
    */
   private cacheCompetitorData(config: CompetitorConfiguration): void {
+    // No browser storage while prerendering.
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
     try {
       localStorage.setItem('competitor-data-cache', JSON.stringify(config));
       localStorage.setItem('competitor-data-cache-timestamp', Date.now().toString());

@@ -34,18 +34,25 @@
                 "output": "/"
               },
               {
+                "glob": "apple-touch-icon.png",
+                "input": "src/assets",
+                "output": "/"
+              },
+              {
                 "glob": "robots.txt",
                 "input": "src",
                 "output": "/"
               },
               {
-                "glob": "sitemap.xml",
+                "glob": "llms.txt",
                 "input": "src",
                 "output": "/"
               }
             ],
             "styles": ["src/styles.css"],
-            "scripts": []
+            "scripts": [],
+            "server": "src/main.server.ts",
+            "outputMode": "static"
           },
           "configurations": {
             "production": {
