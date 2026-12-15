@@ -1,8 +1,5 @@
-import { describe, test, expect, beforeAll } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { App } from 'aws-cdk-lib';
-import { BaseStack } from '../lib/base-stack';
-import { APIStack } from '../lib/api-stack';
 
 /**
  * Property-Based Tests for GraphQL Response Format
@@ -13,37 +10,6 @@ import { APIStack } from '../lib/api-stack';
  */
 
 describe('Property 1: GraphQL Response Format Validity', () => {
-  let baseStack: BaseStack;
-
-  beforeAll(() => {
-    const app = new App();
-    baseStack = new BaseStack(app, 'TestBaseStack', {
-      env: {
-        account: '123456789012',
-        region: 'us-east-1',
-      },
-      namespace: 'test',
-    });
-
-    // Create API stack to ensure infrastructure is set up
-    new APIStack(app, 'TestAPIStack', {
-      env: {
-        account: '123456789012',
-        region: 'us-east-1',
-      },
-      namespace: 'test',
-      userPool: baseStack.userPool,
-      usersTable: baseStack.usersTable,
-      subscriptionsTable: baseStack.subscriptionsTable,
-      vocabularyListsTable: baseStack.vocabularyListsTable,
-      trainingsTable: baseStack.trainingsTable,
-      usageCountersTable: baseStack.usageCountersTable,
-      wordMasteryTable: baseStack.wordMasteryTable,
-      achievementsTable: baseStack.achievementsTable,
-      assetsBucket: baseStack.assetsBucket,
-    });
-  }, 120000);
-
   /**
    * **Validates: Requirements 2.5**
    *
