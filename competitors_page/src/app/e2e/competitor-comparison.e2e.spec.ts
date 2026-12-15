@@ -233,7 +233,8 @@ describe('Competitor Comparison E2E Integration Tests', () => {
       await fixture.whenStable();
 
       expect(location.path()).toBe('');
-      expect(ogMetaService.updateComparisonOverviewMeta).toHaveBeenCalledTimes(2);
+      // Two overview visits, each sets default meta on init and again once data has loaded.
+      expect(ogMetaService.updateComparisonOverviewMeta).toHaveBeenCalledTimes(4);
     });
 
     it('should handle invalid competitor routes gracefully', async () => {
@@ -450,7 +451,8 @@ describe('Competitor Comparison E2E Integration Tests', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      expect(ogMetaService.updateComparisonOverviewMeta).toHaveBeenCalledTimes(2);
+      // Two overview visits, each sets default meta on init and again once data has loaded.
+      expect(ogMetaService.updateComparisonOverviewMeta).toHaveBeenCalledTimes(4);
     });
   });
 
