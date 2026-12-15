@@ -21,7 +21,7 @@
     "@angular/platform-server": "^22.3.2",
     "@angular/router": "^22.3.2",
     "@angular/ssr": "^22.3.0",
-    "@aws-sdk/client-cognito-identity-provider": "^3.1178.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1184.0",
     "@dash0/sdk-web": "^0.36.0",
     "rxjs": "^7.8.2",
     "tslib": "^2.9.1",

@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ChangeDetectorRef } from '@angular/core';
 import { describe, expect, beforeEach } from 'vitest';
 import { FeatureMatrixComponent } from './feature-matrix.component';
-import type { CompetitorData, TrainWithJoeData } from '../../models/competitor.interface';
+import type { CompetitorData, YourProductData } from '../../models/competitor.interface';
 
 describe('FeatureMatrixComponent', () => {
   let component: FeatureMatrixComponent;
@@ -75,7 +75,7 @@ describe('FeatureMatrixComponent', () => {
     },
   ];
 
-  const mockTrainWithJoe: TrainWithJoeData = {
+  const mockTrainWithJoe: YourProductData = {
     uniqueFeatures: ['AI content enhancement', 'Advanced mention resolution'],
     pricing: [
       {

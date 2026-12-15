@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import * as fc from 'fast-check';
+import { of } from 'rxjs';
 import { ComparisonOverviewComponent } from './comparison-overview.component';
 import { CompetitorDataService } from '../../services/competitor-data.service';
 import { OGMetaService } from '../../services/og-meta.service';
@@ -23,8 +24,11 @@ describe('ComparisonOverviewComponent - Responsiveness Property Tests', () => {
     // Create mock services
     mockCompetitorDataService = {
       loadCompetitorData: () => Promise.resolve([]),
-      getTrainWithJoeData: () => null,
+      getYourProductData: () => null,
       clearData: () => {},
+      // Used by the child DataFreshnessComponent rendered in the overview
+      competitors$: of([]),
+      getOverallDataFreshness: () => null as unknown as ReturnType<CompetitorDataService['getOverallDataFreshness']>,
     };
 
     mockOGMetaService = {

@@ -7,7 +7,7 @@ import * as fc from 'fast-check';
 import { ComparisonOverviewComponent } from './comparison-overview.component';
 import { CompetitorDataService } from '../../services/competitor-data.service';
 import { OGMetaService } from '../../services/og-meta.service';
-import type { CompetitorData, TrainWithJoeData } from '../../models/competitor.interface';
+import type { CompetitorData, YourProductData } from '../../models/competitor.interface';
 
 describe('ComparisonOverviewComponent - Search and Filter Property Tests', () => {
   let component: ComparisonOverviewComponent;
@@ -69,7 +69,7 @@ describe('ComparisonOverviewComponent - Search and Filter Property Tests', () =>
     },
   ];
 
-  const mockTrainWithJoeData: TrainWithJoeData = {
+  const mockYourProductData: YourProductData = {
     pricing: [
       {
         name: 'Free',
@@ -90,7 +90,7 @@ describe('ComparisonOverviewComponent - Search and Filter Property Tests', () =>
   beforeEach(async () => {
     const competitorDataServiceSpy = jasmine.createSpyObj('CompetitorDataService', [
       'loadCompetitorData',
-      'getTrainWithJoeData',
+      'getYourProductData',
     ]);
     const ogMetaServiceSpy = jasmine.createSpyObj('OGMetaService', ['updateComparisonOverviewMeta']);
 
@@ -108,7 +108,7 @@ describe('ComparisonOverviewComponent - Search and Filter Property Tests', () =>
     mockOGMetaService = TestBed.inject(OGMetaService) as jasmine.SpyObj<OGMetaService>;
 
     mockCompetitorDataService.loadCompetitorData.and.returnValue(Promise.resolve(mockCompetitors));
-    mockCompetitorDataService.getTrainWithJoeData.and.returnValue(mockTrainWithJoeData);
+    mockCompetitorDataService.getYourProductData.and.returnValue(mockYourProductData);
   });
 
   /**

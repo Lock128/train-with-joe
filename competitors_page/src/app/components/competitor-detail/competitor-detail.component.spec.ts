@@ -9,7 +9,7 @@ import { CompetitorDetailComponent } from './competitor-detail.component';
 import { CompetitorDataService } from '../../services/competitor-data.service';
 import type {
   CompetitorData,
-  TrainWithJoeData,
+  YourProductData,
   PricingTier,
   FeatureComparison,
 } from '../../models/competitor.interface';
@@ -55,17 +55,17 @@ describe('CompetitorDetailComponent', () => {
     lastUpdated: fc.date({ min: new Date('2020-01-01'), max: new Date() }).map((d) => d.toISOString().split('T')[0]),
   }) as fc.Arbitrary<CompetitorData>;
 
-  const trainWithJoeDataArb = fc.record({
+  const yourProductDataArb = fc.record({
     uniqueFeatures: fc.array(fc.string({ minLength: 10, maxLength: 100 }), { minLength: 1, maxLength: 10 }),
     pricing: fc.array(pricingTierArb, { minLength: 1, maxLength: 3 }),
-  }) as fc.Arbitrary<TrainWithJoeData>;
+  }) as fc.Arbitrary<YourProductData>;
 
   beforeEach(async () => {
     const competitorDataServiceSpy = vi.fn();
     competitorDataServiceSpy.getAllCompetitors = vi.fn();
     competitorDataServiceSpy.loadCompetitorData = vi.fn();
     competitorDataServiceSpy.getCompetitorBySlug = vi.fn();
-    competitorDataServiceSpy.getTrainWithJoeData = vi.fn();
+    competitorDataServiceSpy.getYourProductData = vi.fn();
     competitorDataServiceSpy.isDataOutdated = vi.fn();
 
     const routerSpy = vi.fn();
@@ -106,19 +106,17 @@ describe('CompetitorDetailComponent', () => {
       fc.assert(
         fc.property(
           competitorDataArb,
-          trainWithJoeDataArb,
-          (competitorData: CompetitorData, trainWithJoeData: TrainWithJoeData) => {
+          yourProductDataArb,
+          (competitorData: CompetitorData, yourProductData: YourProductData) => {
             // Setup component with test data
             component.competitor = competitorData;
-            component.trainWithJoe = trainWithJoeData;
+            component.yourProduct = yourProductData;
 
             // Calculate expected savings manually
             const competitorPrice =
               competitorData.pricing.length > 1 ? competitorData.pricing[1].price : competitorData.pricing[0].price;
             const trainWithJoePrice =
-              trainWithJoeData.pricing.length > 1
-                ? trainWithJoeData.pricing[1].price
-                : trainWithJoeData.pricing[0].price;
+              yourProductData.pricing.length > 1 ? yourProductData.pricing[1].price : yourProductData.pricing[0].price;
             const expectedMonthlySavings = Math.max(0, competitorPrice - trainWithJoePrice);
             const expectedAnnualSavings = expectedMonthlySavings * 12;
 
@@ -145,7 +143,7 @@ describe('CompetitorDetailComponent', () => {
     it('should handle edge cases in pricing calculations', () => {
       // Test with null competitor data
       component.competitor = null;
-      component.trainWithJoe = null;
+      component.yourProduct = null;
       expect(component.calculateMonthlySavings()).toBe(0);
       expect(component.calculateAnnualSavings()).toBe(0);
 
@@ -183,13 +181,13 @@ describe('CompetitorDetailComponent', () => {
       };
 
       component.competitor = validCompetitor;
-      component.trainWithJoe = null;
+      component.yourProduct = null;
       expect(component.calculateMonthlySavings()).toBe(0);
       expect(component.calculateAnnualSavings()).toBe(0);
 
       // Test with null competitor but valid trainWithJoe
       component.competitor = null;
-      component.trainWithJoe = {
+      component.yourProduct = {
         uniqueFeatures: ['AI enhancement'],
         pricing: [
           {
@@ -209,11 +207,11 @@ describe('CompetitorDetailComponent', () => {
       fc.assert(
         fc.property(
           competitorDataArb,
-          trainWithJoeDataArb,
-          (competitorData: CompetitorData, trainWithJoeData: TrainWithJoeData) => {
+          yourProductDataArb,
+          (competitorData: CompetitorData, yourProductData: YourProductData) => {
             // Setup component
             component.competitor = competitorData;
-            component.trainWithJoe = trainWithJoeData;
+            component.yourProduct = yourProductData;
 
             // Verify competitor pricing data completeness
             expect(competitorData.pricing.length).toBeGreaterThan(0);
@@ -226,8 +224,8 @@ describe('CompetitorDetailComponent', () => {
             });
 
             // Verify Train with Joe pricing data completeness
-            expect(trainWithJoeData.pricing.length).toBeGreaterThan(0);
-            trainWithJoeData.pricing.forEach((tier) => {
+            expect(yourProductData.pricing.length).toBeGreaterThan(0);
+            yourProductData.pricing.forEach((tier) => {
               expect(tier.name).toBeTruthy();
               expect(tier.price).toBeGreaterThanOrEqual(0);
               expect(['monthly', 'annual']).toContain(tier.billing);
@@ -238,7 +236,7 @@ describe('CompetitorDetailComponent', () => {
             // Verify pricing data structure is valid for calculations
             // (removed overly strict assertions about free/low-cost tiers as they don't reflect real-world scenarios)
             const competitorPrices = competitorData.pricing.map((tier) => tier.price);
-            const trainWithJoePrices = trainWithJoeData.pricing.map((tier) => tier.price);
+            const trainWithJoePrices = yourProductData.pricing.map((tier) => tier.price);
 
             // All prices should be non-negative numbers
             expect(competitorPrices.every((price) => price >= 0)).toBe(true);

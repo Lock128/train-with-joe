@@ -7,7 +7,7 @@ import * as fc from 'fast-check';
 
 import { ComparisonOverviewComponent } from './comparison-overview.component';
 import { CompetitorDataService } from '../../services/competitor-data.service';
-import type { CompetitorData, TrainWithJoeData, FeatureStatus } from '../../models/competitor.interface';
+import type { CompetitorData, YourProductData, FeatureStatus } from '../../models/competitor.interface';
 
 describe('ComparisonOverviewComponent', () => {
   let component: ComparisonOverviewComponent;
@@ -49,7 +49,7 @@ describe('ComparisonOverviewComponent', () => {
     },
   ];
 
-  const mockTrainWithJoeData: TrainWithJoeData = {
+  const mockYourProductData: YourProductData = {
     uniqueFeatures: ['AI-powered content enhancement'],
     pricing: [
       {
@@ -72,7 +72,7 @@ describe('ComparisonOverviewComponent', () => {
   beforeEach(async () => {
     const mockCompetitorDataService = {
       loadCompetitorData: vi.fn(),
-      getTrainWithJoeData: vi.fn(),
+      getYourProductData: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -96,7 +96,7 @@ describe('ComparisonOverviewComponent', () => {
 
     // Setup default mock responses
     competitorDataService.loadCompetitorData.mockReturnValue(Promise.resolve(mockCompetitorData));
-    competitorDataService.getTrainWithJoeData.mockReturnValue(mockTrainWithJoeData);
+    competitorDataService.getYourProductData.mockReturnValue(mockYourProductData);
   });
 
   it('should create', () => {
@@ -109,7 +109,7 @@ describe('ComparisonOverviewComponent', () => {
 
       expect(competitorDataService.loadCompetitorData).toHaveBeenCalled();
       expect(component.competitors).toEqual(mockCompetitorData);
-      expect(component.trainWithJoeData).toEqual(mockTrainWithJoeData);
+      expect(component.yourProductData).toEqual(mockYourProductData);
     });
 
     it('should handle loading errors', async () => {
@@ -137,7 +137,7 @@ describe('ComparisonOverviewComponent', () => {
     });
 
     it('should calculate savings correctly', () => {
-      component.trainWithJoeData = mockTrainWithJoeData;
+      component.yourProductData = mockYourProductData;
       const competitor = mockCompetitorData[0];
 
       // Add a paid tier to test savings calculation
@@ -177,7 +177,7 @@ describe('ComparisonOverviewComponent', () => {
           }),
           (nexusFeatures) => {
             // Set up component with generated features
-            component.trainWithJoeFeatures = nexusFeatures as any;
+            component.yourProductFeatures = nexusFeatures as any;
 
             // Test that each feature gets consistent visual treatment
             component.featureList.forEach((feature) => {
@@ -327,7 +327,7 @@ describe('ComparisonOverviewComponent', () => {
           (competitors) => {
             // Set up component with generated competitors
             component.competitors = competitors as any;
-            component.trainWithJoeData = mockTrainWithJoeData;
+            component.yourProductData = mockYourProductData;
 
             // Test that conversion opportunities are available
 
@@ -340,12 +340,12 @@ describe('ComparisonOverviewComponent', () => {
             });
 
             // 2. Train with Joe pricing should be available for conversion
-            expect(component.trainWithJoeData).toBeTruthy();
-            expect(component.trainWithJoeData!.pricing).toBeTruthy();
-            expect(component.trainWithJoeData!.pricing.length).toBeGreaterThan(0);
+            expect(component.yourProductData).toBeTruthy();
+            expect(component.yourProductData!.pricing).toBeTruthy();
+            expect(component.yourProductData!.pricing.length).toBeGreaterThan(0);
 
             // 3. Each pricing tier should have clear features for conversion
-            component.trainWithJoeData!.pricing.forEach((tier) => {
+            component.yourProductData!.pricing.forEach((tier) => {
               expect(tier.name).toBeTruthy();
               expect(typeof tier.price).toBe('number');
               expect(tier.features).toBeTruthy();
@@ -353,8 +353,8 @@ describe('ComparisonOverviewComponent', () => {
             });
 
             // 4. Unique features should be highlighted for conversion
-            expect(component.trainWithJoeData!.uniqueFeatures).toBeTruthy();
-            expect(component.trainWithJoeData!.uniqueFeatures.length).toBeGreaterThan(0);
+            expect(component.yourProductData!.uniqueFeatures).toBeTruthy();
+            expect(component.yourProductData!.uniqueFeatures.length).toBeGreaterThan(0);
           },
         ),
         { numRuns: 100 },
@@ -406,7 +406,7 @@ describe('ComparisonOverviewComponent', () => {
             }));
 
             component.competitors = competitors as any;
-            component.trainWithJoeData = mockTrainWithJoeData;
+            component.yourProductData = mockYourProductData;
 
             // Test that conversion opportunities are consistently available
 
