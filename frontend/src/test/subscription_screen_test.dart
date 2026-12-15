@@ -64,7 +64,10 @@ void main() {
       value: subscriptionProvider,
       child: MaterialApp.router(
         routerConfig: testRouter,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     );

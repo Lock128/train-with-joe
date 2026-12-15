@@ -394,7 +394,14 @@ class _AuthenticatedAppState extends State<_AuthenticatedApp> {
     return MaterialApp.router(
             title: 'Train with Joe',
             locale: localeProvider.locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              // material_ui's delegates (material + cupertino_ui + widgets). The generated
+              // AppLocalizations.localizationsDelegates registers the SDK
+              // flutter_localizations types, which material_ui widgets do not look up,
+              // so non-English locales would get no MaterialLocalizations.
+              ...GlobalMaterialLocalizations.delegates,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             themeMode: themeProvider.themeMode,
             theme: _buildAppTheme(_lightColorScheme),
