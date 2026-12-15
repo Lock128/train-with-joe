@@ -166,6 +166,9 @@ jobs:
           echo "deployment_id=$(date +%s)" >> $GITHUB_OUTPUT
         env:
           NODE_ENV: beta
+          # Optional Dash0 backend traces (see SETUP_OTEL.md). Empty secrets leave the Lambdas unchanged.
+          BACKEND_OTLP_ENDPOINT: ${{ secrets.NONPROD_BACKEND_OTLP_ENDPOINT }}
+          BACKEND_OTLP_HEADERS: ${{ secrets.NONPROD_BACKEND_OTLP_HEADERS }}
           COMMIT_ID: ${{ github.sha }}
           BUILD_NUMBER: ${{ github.run_number }}
           CERTIFICATE_ARN: ${{ steps.cert.outputs.certificate_arn }}

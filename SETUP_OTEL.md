@@ -334,6 +334,27 @@ domain and add a response headers policy with `Access-Control-Allow-Headers` inc
 headers the app already sends. Test in sandbox first. Native apps are not affected by CORS and send the header by
 default.
 
+## 6a. Backend traces (opt-in)
+
+`OtelLambdaTracingAspect` (`backend/lib/util/otel-lambda-tracing-aspect.ts`, applied in `backend/bin/backend.ts`) is a no-op unless `BACKEND_OTLP_ENDPOINT` is set at synth time. When it is set (and optionally `BACKEND_OTLP_HEADERS`, same format as the Flutter headers), every Lambda gets the standard `OTEL_EXPORTER_OTLP_*` variables and `OTEL_RESOURCE_ATTRIBUTES` (`deployment.environment.name`, `service.namespace=train-with-joe`). Node.js Lambdas also get the community [OpenTelemetry Node.js Lambda layer](https://github.com/open-telemetry/opentelemetry-lambda) (`opentelemetry-nodejs-0_24_0:1`, account `184161586896`) with `AWS_LAMBDA_EXEC_WRAPPER=/opt/otel-handler`. The layer loads the `aws-lambda`, `aws-sdk`, `http` and `undici` instrumentations and sends traces over OTLP/HTTP straight to Dash0. Metrics and logs exporters are off. The per-function `OTEL_SERVICE_NAME` from `LambdaServiceNameAspect` is kept.
+
+The NodejsFunction bundling in `base-stack.ts`, `api-stack.ts` and `subscription-stack.ts` adds the esbuild footer from `backend/lib/util/lambda-bundling.ts`. Without it the layer fails with `Cannot redefine property: handler`. Use the same footer for any new CommonJS NodejsFunction.
+
+**Manual actions to turn it on**
+
+- [ ] Create GitHub Actions secrets. The deploy steps read them as `BACKEND_OTLP_ENDPOINT` and `BACKEND_OTLP_HEADERS`. Empty secrets keep the current behavior (no layer, no exporter).
+
+  | Secret | Used by | Value |
+  | --- | --- | --- |
+  | `NONPROD_BACKEND_OTLP_ENDPOINT`, `NONPROD_BACKEND_OTLP_HEADERS` | `ci-cd.yml` (sandbox), `promotion-pipeline.yml` (beta) | as the Flutter secrets, non-production dataset |
+  | `PROD_BACKEND_OTLP_ENDPOINT`, `PROD_BACKEND_OTLP_HEADERS` | `production-deployment.yml` | as the Flutter secrets, production dataset |
+
+- [ ] Use a separate ingest-only token (for example `train-with-joe-backend-ingest`). The headers end up as a plain Lambda environment variable, visible to anyone who can read the function configuration or the CloudFormation template.
+- [ ] Expect roughly 100 to 300 ms extra cold start per Lambda. Sample or remove instrumentations (`OTEL_NODE_ENABLED_INSTRUMENTATIONS`, `OTEL_TRACES_SAMPLER`) if that is too much.
+- [ ] Check after the first deploy that each function's service name shows spans in Dash0.
+
+AppSync itself is not instrumented. Only the Lambda resolvers emit spans.
+
 ## 7. Privacy
 
 Train with Joe is used by children, so the integration is deliberately minimal:

@@ -1,3 +1,4 @@
+import { OTEL_COMPATIBLE_BUNDLING_FOOTER } from './util/lambda-bundling';
 import * as cdk from 'aws-cdk-lib';
 import { RemovalPolicy, Stack, type Environment } from 'aws-cdk-lib';
 import {
@@ -127,6 +128,7 @@ export class BaseStack extends Stack {
       entry: path.join(__dirname, '../src/gql-lambda-functions/Mutation.createUser.ts'),
       handler: 'handler',
       bundling: {
+        ...OTEL_COMPATIBLE_BUNDLING_FOOTER,
         minify: true,
         sourceMap: true,
         externalModules: ['aws-sdk'],

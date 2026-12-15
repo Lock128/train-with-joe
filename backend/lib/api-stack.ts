@@ -1,3 +1,4 @@
+import { OTEL_COMPATIBLE_BUNDLING_FOOTER } from './util/lambda-bundling';
 import * as cdk from 'aws-cdk-lib';
 import { type Construct } from 'constructs';
 import {
@@ -167,6 +168,7 @@ export class APIStack extends cdk.Stack {
       entry: path.join(__dirname, '../src/gql-lambda-functions/Mutation.deleteUser.ts'),
       handler: 'handler',
       bundling: {
+        ...OTEL_COMPATIBLE_BUNDLING_FOOTER,
         minify: true,
         sourceMap: true,
         externalModules: ['aws-sdk'],
@@ -208,6 +210,7 @@ export class APIStack extends cdk.Stack {
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
       bundling: {
+        ...OTEL_COMPATIBLE_BUNDLING_FOOTER,
         minify: true,
         sourceMap: true,
         externalModules: ['aws-sdk'],
@@ -269,6 +272,7 @@ export class APIStack extends cdk.Stack {
       memorySize: 256,
       timeout: cdk.Duration.seconds(60),
       bundling: {
+        ...OTEL_COMPATIBLE_BUNDLING_FOOTER,
         minify: true,
         sourceMap: true,
         externalModules: ['aws-sdk'],
@@ -557,6 +561,7 @@ export class APIStack extends cdk.Stack {
       entry: path.join(__dirname, '../src/gql-lambda-functions/Query.getAppInfo.ts'),
       handler: 'handler',
       bundling: {
+        ...OTEL_COMPATIBLE_BUNDLING_FOOTER,
         minify: true,
         sourceMap: true,
         externalModules: ['aws-sdk'],
@@ -580,6 +585,7 @@ export class APIStack extends cdk.Stack {
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
       bundling: {
+        ...OTEL_COMPATIBLE_BUNDLING_FOOTER,
         minify: true,
         sourceMap: true,
         externalModules: ['aws-sdk'],
@@ -916,6 +922,7 @@ export class APIStack extends cdk.Stack {
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
       bundling: {
+        ...OTEL_COMPATIBLE_BUNDLING_FOOTER,
         minify: true,
         sourceMap: true,
         externalModules: ['aws-sdk'],
