@@ -121,7 +121,7 @@ export class BaseStack extends Stack {
 
     // Post Confirmation Lambda — creates DynamoDB user record + sends admin notification
     const postConfirmationFunction = new NodejsFunction(this, 'PostConfirmationFunction', {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
       entry: path.join(__dirname, '../src/gql-lambda-functions/Mutation.createUser.ts'),

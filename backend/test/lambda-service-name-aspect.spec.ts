@@ -10,7 +10,7 @@ describe('LambdaServiceNameAspect', () => {
     const stack = new Stack(new App(), 'TestStack');
     new LambdaFunction(stack, 'Fn', {
       functionName: 'my-function',
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       handler: 'index.handler',
       code: Code.fromInline('exports.handler = async () => {}'),
       environment: { FOO: 'bar' },

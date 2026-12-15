@@ -27,7 +27,7 @@ export class SubscriptionStack extends cdk.Stack {
 
     // Create Lambda function for Stripe webhooks
     const stripeWebhookLambda = new NodejsFunction(this, 'StripeWebhookLambda', {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       entry: path.join(__dirname, '../src/webhooks/stripe-webhook-handler.ts'),
       handler: 'handler',
       memorySize: 256,

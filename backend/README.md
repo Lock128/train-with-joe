@@ -66,7 +66,7 @@ backend/
 | Amazon Cognito | User authentication (email/password, SRP) |
 | Amazon DynamoDB | Users and Subscriptions tables (pay-per-request, GSIs) |
 | AWS AppSync | GraphQL API with Cognito + IAM auth |
-| AWS Lambda (Node.js 20) | GraphQL resolvers and webhook handlers |
+| AWS Lambda (Node.js 24) | GraphQL resolvers and webhook handlers |
 | Amazon Bedrock | AI content enhancement/generation (Titan, Claude, Nova) |
 | Amazon S3 | Application assets storage |
 | Amazon CloudFront | CDN distribution (stack defined, not yet wired) |
