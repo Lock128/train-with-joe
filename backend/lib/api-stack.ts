@@ -70,7 +70,9 @@ export class APIStack extends cdk.Stack {
       schema: SchemaFile.fromAsset(path.join(__dirname, '../src/gql-schemas/schema.graphql')),
       xrayEnabled: true,
       logConfig: {
-        fieldLogLevel: FieldLogLevel.ALL,
+        // ERROR keeps resolver errors (GraphQLFieldRuntimeError) while dropping the
+        // per-field request/response mapping logs that ALL produces on every request.
+        fieldLogLevel: FieldLogLevel.ERROR,
         retention: RetentionDays.ONE_WEEK,
         role: cwRole,
       },

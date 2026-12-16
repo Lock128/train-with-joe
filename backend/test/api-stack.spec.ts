@@ -104,7 +104,7 @@ describe('APIStack CDK Integration Tests', () => {
     expect(apis.length).toBe(1);
     const api = apis[0] as any;
     expect(api.Properties.LogConfig).toBeDefined();
-    expect(api.Properties.LogConfig.FieldLogLevel).toBe('ALL');
+    expect(api.Properties.LogConfig.FieldLogLevel).toBe('ERROR');
   });
 
   test('should create DynamoDB data sources', () => {
